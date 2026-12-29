@@ -79,12 +79,12 @@ const OCCASIONS: { k: string; l: string; ids: number[]; mots?: RegExp }[] = [
   { k: 'famille', l: 'Baptême et famille', ids: [123, 50, 126], mots: /bapt|communion|naissance|famille/ },
 ]
 const FORMATS_TB: { k: string; l: string }[] = [
-  { k: '26strip', l: 'Bandes 2×6' },
-  { k: '46postcard-p', l: 'Portrait 4×6' },
-  { k: '46postcard-l', l: 'Paysage 4×6' },
-  { k: '46postcard-h', l: 'Demi-demi 4×6' },
-  { k: 'square', l: 'Carré' },
+  { k: '26strip', l: 'Marque-page (2 bandes)' },
+  { k: '46postcard-p', l: 'Portrait 10×15' },
+  { k: '46postcard-l', l: 'Paysage 10×15' },
+  { k: '46postcard-h', l: 'Demi-demi 10×15' },
 ]
+const PHOTOS = [1, 2, 3, 4]
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
@@ -111,10 +111,13 @@ function Modeles() {
   const occasion = occ ?? OCCASIONS.find((o) => o.mots?.test(typeEv))?.k ?? 'tous'
   const [formats, setFormats] = useState<string[]>([])
   const choisis = bandes ? ['26strip'] : formats
+  const [photos, setPhotos] = useState<number[]>([])
+  const basculerPhotos = (n: number) => setPhotos((p) => (p.includes(n) ? p.filter((x) => x !== n) : [...p, n].sort()))
   const basculer = (k: string) => setFormats((f) => (f.includes(k) ? f.filter((x) => x !== k) : [...f, k]))
   const regle = [
     OCCASIONS.find((o) => o.k === occasion)?.ids.length ? `categories:${OCCASIONS.find((o) => o.k === occasion)!.ids.join(',')}` : '',
-    choisis.length ? `layouts:${choisis.join(',')}` : '',
+    `layouts:${(choisis.length ? choisis : FORMATS_TB.map((f) => f.k)).join(',')}`,
+    photos.length ? `photos:${photos.join(',')}` : '',
   ].filter(Boolean).join(';')
 
   const src = useMemo(() => {
@@ -181,7 +184,16 @@ function Modeles() {
             ))}
           </div>
         </div>
-        <p className="tb-astuce">3 · Les couleurs de votre événement : bouton <b>Filtres</b> dans la galerie. Vous pouvez choisir plusieurs designs et les envoyer ensemble.</p>
+        <div className="tb-groupe">
+          <span className="tb-et">3 · Le nombre de photos <i>plusieurs choix possibles</i></span>
+          <div className="st-f" role="group" aria-label="Nombre de photos">
+            <button type="button" aria-pressed={photos.length === 0} onClick={() => { setPhotos([]); setPret(false) }}>Tous</button>
+            {PHOTOS.map((n) => (
+              <button key={n} type="button" aria-pressed={photos.includes(n)} onClick={() => { basculerPhotos(n); setPret(false) }}>{n} photo{n > 1 ? 's' : ''}</button>
+            ))}
+          </div>
+        </div>
+        <p className="tb-astuce"><b>4 · Les couleurs de votre événement</b> : bouton « Couleurs et filtres » en haut de la galerie. Vous pouvez choisir plusieurs designs et les envoyer ensemble.</p>
       </div>
       <div className="tb-cadre">
         {!pret && <div className="tb-attente">Chargement des modèles…</div>}
