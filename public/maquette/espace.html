@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Maquette · Votre espace · Time To Smile</title>
+<style>
+@font-face{font-family:"Montserrat TTS";src:url("/brand/montserrat-latin-wght-normal.woff2") format("woff2");font-weight:400 800;font-display:swap}
+:root{--navy:#042231;--jaune:#F4C040;--ivoire:#FFFDF7;--blanc:#fff;--gris:#E6E2D6;--sable:#F3F0E7;--sec:#44586A;--ocre:#7D5E00;--pale:#FCEFC7;--vert:#1E7A4A;--vert-fond:#E7F4EC}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--ivoire);color:var(--navy);font-family:"Montserrat TTS",Montserrat,ui-sans-serif,system-ui,sans-serif;font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+a{color:inherit}
+.bandeau{background:var(--pale);font-size:11px;text-align:center;padding:6px 12px}
+.bandeau button{background:none;border:none;font-size:11px;font-weight:600;text-decoration:underline;cursor:pointer;margin-left:8px}
+.top{border-bottom:1px solid var(--gris)}
+.top-in{max-width:960px;margin:0 auto;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.marque{font-weight:700;font-size:16px;letter-spacing:-.02em}
+.marque i{display:inline-block;width:6px;height:6px;border-radius:9px;background:var(--jaune);margin-left:3px}
+.qui{font-size:12px;color:var(--sec);display:flex;gap:14px;align-items:center}
+.qui button{background:none;border:none;font-size:12px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;color:var(--navy)}
+.wrap{max-width:960px;margin:0 auto;padding:32px 20px 64px}
+.sur{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ocre)}
+h1{font-size:22px;line-height:1.2;font-weight:700;letter-spacing:-.02em;margin:6px 0 4px}
+.sous{font-size:13px;color:var(--sec)}
+.ev{display:inline-flex;gap:14px;flex-wrap:wrap;margin-top:14px;padding:9px 14px;border:1px solid var(--gris);border-radius:12px;background:var(--blanc);font-size:12px}
+.ev b{font-weight:600}
+.trio{margin-top:22px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:760px){.trio{grid-template-columns:1fr}}
+.carte{display:flex;flex-direction:column;gap:8px;border:1px solid var(--gris);border-radius:14px;background:var(--blanc);padding:18px;transition:border-color .2s,transform .2s}
+.carte:hover{border-color:var(--navy);transform:translateY(-2px)}
+.carte h2{font-size:16px;font-weight:700;letter-spacing:-.01em}
+.carte p{font-size:12px;color:var(--sec);flex:1}
+.num{font-size:11px;font-weight:700;color:var(--sec)}
+.pa{align-self:flex-start;font-size:11px;font-weight:600;border-radius:99px;padding:3px 9px;background:var(--sable)}
+.pa.att{background:var(--pale)}.pa.ok{background:var(--vert-fond);color:var(--vert)}
+.carte.p{background:var(--navy);color:var(--ivoire);border-color:var(--navy)}
+.carte.p p{color:#B9C1C3}.carte.p .num{color:var(--jaune)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;margin-top:6px;padding:0 16px;border:none;border-radius:12px;background:var(--jaune);color:var(--navy);font-size:13px;font-weight:600;cursor:pointer;text-decoration:none}
+.btn.c{background:transparent;border:1.5px solid var(--navy)}
+.btn.c:hover{background:var(--navy);color:var(--ivoire)}
+.btn.off{background:var(--sable);color:var(--sec);cursor:default}
+.pied{margin-top:24px;text-align:center;font-size:12px;color:var(--sec)}
+.pied a{font-weight:600;color:var(--navy);text-decoration:none}
+:focus-visible{outline:3px solid var(--jaune);outline-offset:2px;border-radius:6px}
+</style>
+</head>
+<body>
+<div class="bandeau">Maquette : la page qui s'affiche juste après la validation de l'espace (exemple de cliente).<button type="button" id="bascule">Voir : template envoyé + photos disponibles</button></div>
+<header class="top"><div class="top-in">
+  <span class="marque">Time To Smile<i></i></span>
+  <span class="qui"><span>sophie.martin@gmail.com</span><button type="button">Se déconnecter</button></span>
+</div></header>
+
+<main class="wrap">
+  <p class="sur">Votre espace</p>
+  <h1>Bienvenue Sophie</h1>
+  <p class="sous">Tout ce qu'il faut pour votre événement, au même endroit.</p>
+  <div class="ev"><b>Mariage</b><span>Samedi 14 juin 2027</span><span>Château de Flers, Villeneuve-d'Ascq</span></div>
+
+  <div class="trio">
+    <article class="carte p">
+      <span class="num">1</span>
+      <span class="pa att" id="pa1">À faire</span>
+      <h2>Créer votre template</h2>
+      <p>Personnalisez le design de vos photos : un modèle prêt à adapter, votre propre création ou votre lien Canva.</p>
+      <a class="btn" href="/maquette/studio.html">Ouvrir le Studio</a>
+    </article>
+    <article class="carte">
+      <span class="num">2</span>
+      <span class="pa">DEV-2026-2281</span>
+      <h2>Gérer votre réservation</h2>
+      <p>Récapitulatif, souhaits de livraison et demandes de modification de votre commande.</p>
+      <button class="btn c" type="button">Voir ma réservation</button>
+    </article>
+    <article class="carte">
+      <span class="num">3</span>
+      <span class="pa" id="pa3">Après l'événement</span>
+      <h2>Retrouver vos photos</h2>
+      <p id="p3">Vos photos arrivent ici après votre événement. Vous recevrez un email dès qu'elles sont prêtes.</p>
+      <span class="btn off" id="b3">Disponible après le 14 juin 2027</span>
+    </article>
+  </div>
+
+  <p class="pied">Une question ? <a href="tel:+33374471236">03 74 47 12 36</a> · <a href="mailto:contact@timetosmile.fr">contact@timetosmile.fr</a></p>
+</main>
+<script>
+let apres = false
+document.getElementById('bascule').onclick = (e) => {
+  apres = !apres
+  const $ = (i) => document.getElementById(i)
+  $('pa1').className = 'pa ' + (apres ? 'ok' : 'att'); $('pa1').textContent = apres ? 'Template reçu' : 'À faire'
+  $('pa3').className = 'pa ' + (apres ? 'ok' : ''); $('pa3').textContent = apres ? 'Disponibles' : "Après l'événement"
+  $('p3').textContent = apres ? 'Toutes les photos de votre événement, à télécharger et partager avec vos invités.' : "Vos photos arrivent ici après votre événement. Vous recevrez un email dès qu'elles sont prêtes."
+  $('b3').className = 'btn ' + (apres ? 'c' : 'off'); $('b3').textContent = apres ? 'Voir mes photos' : 'Disponible après le 14 juin 2027'
+  e.target.textContent = apres ? 'Voir : avant l’événement' : 'Voir : template envoyé + photos disponibles'
+}
+</script>
+</body>
+</html>
