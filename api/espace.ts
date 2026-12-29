@@ -91,8 +91,23 @@ export default handler(async (req) => {
     for (const k of CHAMPS_LIVRAISON) donnees[k] = str(src[k], k === 'commentaire' || k === 'acces' ? 1000 : 200)
     const { error } = await admin.from('espace_demandes').insert({ user_id: user.id, email: user.email, quote_id: quoteId, type: 'livraison', donnees })
     if (error) throw new HttpError(500, error.message)
+    // Report dans la fiche mission Zing (planning, livraison, récupération), marqué « souhait client ».
+    let zing = false
+    if (d.presta.id !== 'test') {
+      const maj: Record<string, string> = {}
+      if (donnees.date_livraison) maj.date_livraison = jourZing(donnees.date_livraison)
+      if (donnees.heure_livraison) maj.heure_livraison = heureZing(donnees.heure_livraison)
+      if (donnees.date_recuperation) maj.date_recuperation = jourZing(donnees.date_recuperation)
+      if (donnees.heure_recuperation) maj.heure_recuperation = heureZing(donnees.heure_recuperation)
+      if (donnees.adresse && d.presta.mode_livraison === 'livraison') maj.adresse_livraison = donnees.adresse
+      if (Object.keys(maj).length) {
+        const { error: e2 } = await admin.from('prestations').update(maj).eq('id', String(d.presta.id))
+        zing = !e2
+        if (e2) console.error('report Zing', e2.message)
+      }
+    }
     const lignes = Object.entries(donnees).filter(([, v]) => v).map(([k, v]) => `<tr><td style="padding:3px 12px 3px 0;color:#44586A">${esc(k.replace(/_/g, ' '))}</td><td style="padding:3px 0">${esc(v)}</td></tr>`).join('')
-    await notifier(`Souhaits de livraison · ${qui}`, `<p><b>${esc(qui)}</b> · ${esc(user.email)} · devis ${esc(String(d.quote.numero ?? ''))}</p><p><b>Créneaux souhaités, à valider</b> (${d.presta.mode_livraison === 'retrait' ? 'retrait' : 'livraison'})</p><table style="font-size:13px">${lignes.replace(/(\d{4})-(\d{2})-(\d{2})/g, '$3/$2/$1')}</table>`).catch(() => undefined)
+    await notifier(`Souhaits de livraison · ${qui}`, `<p><b>${esc(qui)}</b> · ${esc(user.email)} · devis ${esc(String(d.quote.numero ?? ''))}</p><p><b>Créneaux souhaités, à valider</b> (${d.presta.mode_livraison === 'retrait' ? 'retrait' : 'livraison'})</p><table style="font-size:13px">${lignes.replace(/(\d{4})-(\d{2})-(\d{2})/g, '$3/$2/$1')}</table><p style="font-size:13px;color:#44586A">${zing ? 'Reporté dans la fiche mission Zing (dates, créneaux, adresse), marqué « souhait client ».' : d.presta.id === 'test' ? 'Compte de démonstration : rien écrit dans Zing.' : '<b>Non reporté dans Zing</b> : à saisir à la main.'}</p>`).catch(() => undefined)
     return { ok: true }
   }
 
@@ -130,6 +145,16 @@ async function listerClients() {
     }
   }).filter((x) => x.email)
 }
+
+const JOURS = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi']
+/** « 2027-01-01 » → « Vendredi 01/01/2027 » (les dates de livraison de Zing sont du texte libre). */
+export function jourZing(iso: string) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso)
+  if (!m) return iso
+  return `${JOURS[new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).getUTCDay()]} ${m[3]}/${m[2]}/${m[1]}`
+}
+/** « 13 h – 15 h » → « 13h-15h (souhait client) » : visible dans le planning Zing, à confirmer par l'équipe. */
+const heureZing = (h: string) => `${h.replace(/\s+/g, '').replace('–', '-')} (souhait client)`
 
 function notifier(sujet: string, html: string) {
   return sendMail({
