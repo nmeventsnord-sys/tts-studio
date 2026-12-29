@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import type { Req, Res } from './_lib/http.js'
 import { supabaseAdmin } from './_lib/http.js'
+import { detourer } from './_lib/detourage.js'
 import { esc, layout, sendMail } from './_lib/brevo.js'
 
 /**
@@ -88,14 +89,25 @@ async function traiter(event: string, r: Demande, livraison: string) {
   const email = r.customer?.email?.trim().toLowerCase() || null
 
   // Copie de l'aperçu : les liens TemplatesBooth signés expirent, notre copie reste.
+  // + version imprimable : mêmes pixels, zones photo rendues transparentes, au format d'impression.
   let fichier = deja?.fichier_url ?? null
+  let imprimable: string | null = null
   if (apercu && event !== 'request.status_changed') {
     try {
       const img = await fetch(apercu)
       if (img.ok) {
-        const chemin = `templatesbooth/${r.id}-${Date.now()}.png`
-        const { error } = await admin.storage.from('template').upload(chemin, Buffer.from(await img.arrayBuffer()), { contentType: img.headers.get('content-type') ?? 'image/png', upsert: true })
-        if (!error) fichier = admin.storage.from('template').getPublicUrl(chemin).data.publicUrl
+        const octets = Buffer.from(await img.arrayBuffer())
+        const base = `templatesbooth/${r.id}-${Date.now()}`
+        const { error } = await admin.storage.from('template').upload(`${base}.jpg`, octets, { contentType: img.headers.get('content-type') ?? 'image/jpeg', upsert: true })
+        if (!error) fichier = admin.storage.from('template').getPublicUrl(`${base}.jpg`).data.publicUrl
+        try {
+          const vignette = sel.thumb ? await fetch(sel.thumb) : null
+          const d = vignette?.ok ? await detourer(octets, Buffer.from(await vignette.arrayBuffer())) : null
+          if (d) {
+            const { error: e2 } = await admin.storage.from('template').upload(`${base}-print.png`, d.png, { contentType: 'image/png', upsert: true })
+            if (!e2) imprimable = admin.storage.from('template').getPublicUrl(`${base}-print.png`).data.publicUrl
+          }
+        } catch (e) { console.error('détourage', e) }
       }
     } catch (e) { console.error('copie aperçu', e) }
   }
@@ -118,7 +130,7 @@ async function traiter(event: string, r: Demande, livraison: string) {
     {
       const liste = (Array.isArray(presta.templates) ? presta.templates : []).filter((t: { tb_request?: string }) => t?.tb_request !== r.id)
       liste.push({
-        url: fichier, name: sel.title ?? 'Template TemplatesBooth', nom: r.customer?.name ?? '',
+        url: imprimable ?? fichier, type: imprimable ? 'png' : 'jpg', transparent: !!imprimable, annotated_url: fichier, name: sel.title ?? 'Template TemplatesBooth', nom: r.customer?.name ?? '',
         format: FORMATS[sel.layout ?? ''] ?? sel.layout ?? '', date_event: r.event?.date ?? null,
         received_at: new Date().toISOString(), source: 'templatesbooth', tb_request: r.id, telechargement_png: png,
       })
@@ -146,7 +158,8 @@ async function traiter(event: string, r: Demande, livraison: string) {
       <p>${esc(email ?? '')}${r.event?.date ? ` · événement le ${esc(r.event.date)}` : ''}${r.source?.ref ? ` · devis ${esc(r.source.ref)}` : ''}</p>
       ${textes.length ? `<p>Textes : ${textes.map((t) => esc(t)).join(' · ')}</p>` : ''}
       ${fichier ? `<p><img src="${esc(fichier)}" alt="" style="max-width:100%;border-radius:8px"></p>` : ''}
-      ${png ? `<p><a href="${esc(png)}">Télécharger le PNG d'impression</a> (connecté à TemplatesBooth)</p>` : ''}
+      ${imprimable ? `<p><a href="${esc(imprimable)}">PNG transparent, prêt à imprimer</a> (zones photo détourées automatiquement)</p>` : '<p><b>Zones photo non détourées</b> : le fichier joint à la fiche est opaque.</p>'}
+      ${png ? `<p><a href="${esc(png)}">PNG d'origine TemplatesBooth</a> (connecté à votre compte)</p>` : ''}
       ${rattache ? '<p>Ajouté à la fiche mission dans Zing.</p>' : presta === 'ambigu' ? "<p><b>Plusieurs réservations avec cet email et aucune à cette date</b> : à rattacher à la main dans Zing.</p>" : '<p><b>Aucune réservation trouvée</b> : à rattacher à la main dans Zing.</p>'}`),
   }).catch((e) => console.error('mail', e))
 }
