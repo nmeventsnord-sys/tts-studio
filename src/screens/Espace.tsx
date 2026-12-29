@@ -5,7 +5,7 @@ import { EspaceTop } from '../components/EspaceTop'
 import { chargerDossier, TEL, TEL_LIEN, type Reservation } from '../lib/espace'
 import '../styles/connexion.css'
 
-/** Accueil de l'espace client : Studio, réservation, photos, contact. */
+/** Bienvenue dans l'espace client : 1 créer le template, 2 gérer la réservation, 3 retrouver les photos. */
 export default function Espace() {
   const { identity } = useSession()
   const nav = useNavigate()
@@ -13,56 +13,58 @@ export default function Espace() {
 
   useEffect(() => { chargerDossier().then((d) => setR(d.reservation), () => setR(null)) }, [])
 
-  const ev = identity?.evenement
-  const quand = [ev?.type, ev?.date && `le ${ev.date}`, ev?.lieu && `à ${ev.lieu}`].filter(Boolean).join(' ')
-  const templateEnvoye = r?.template_statut && r.template_statut !== 'en_attente'
+  const ev = r?.evenement ?? identity?.evenement
+  const templateRecu = !!r?.template_statut && r.template_statut !== 'en_attente'
+  const photos = r?.lien_photos ?? null
 
   return (
     <div className="cx es">
       <EspaceTop />
       <main className="es-wrap">
-        <h1>Bonjour{identity?.prenom ? ` ${identity.prenom}` : ''}</h1>
-        <p className="es-sous">{quand ? `Votre espace pour votre ${quand}.` : 'Votre espace Time To Smile.'}</p>
-
-        <div className="es-grille">
-          <button type="button" className="es-tuile es-principale" onClick={() => nav('/studio')}>
-            <span className="es-pastille" style={templateEnvoye ? { background: 'var(--vert-fond)', color: 'var(--vert)' } : undefined}>
-              {templateEnvoye ? 'Template reçu' : 'À faire'}
-            </span>
-            <h2>Time To Smile Studio</h2>
-            <p>Créez le template de vos photos : un design prêt à personnaliser, votre propre création ou votre lien Canva.</p>
-            <span className="es-go">Ouvrir le Studio →</span>
-          </button>
-
-          <button type="button" className="es-tuile" onClick={() => nav('/reservation')}>
-            <span className="es-pastille">{r?.numero || 'Réservation'}</span>
-            <h2>Gérer ma réservation</h2>
-            <p>Récapitulatif, souhaits de livraison, modification de votre commande.</p>
-            <span className="es-go">Voir ma réservation →</span>
-          </button>
-
-          {r?.lien_photos ? (
-            <a className="es-tuile" href={r.lien_photos} target="_blank" rel="noreferrer">
-              <span className="es-pastille ok">Disponibles</span>
-              <h2>Vos photos</h2>
-              <p>Toutes les photos de votre événement, à télécharger et partager avec vos invités.</p>
-              <span className="es-go">Voir les photos →</span>
-            </a>
-          ) : (
-            <div className="es-tuile" style={{ cursor: 'default' }}>
-              <span className="es-pastille">Après l'événement</span>
-              <h2>Vos photos</h2>
-              <p>Elles arrivent ici après votre événement. Vous recevrez un email dès qu'elles sont prêtes.</p>
-            </div>
-          )}
-
-          <div className="es-tuile" style={{ cursor: 'default' }}>
-            <h2>Nous contacter</h2>
-            <p>Une question sur votre réservation ou votre template ? L'équipe vous répond.</p>
-            <span className="es-go"><a href={TEL_LIEN} style={{ color: 'inherit' }}>{TEL}</a></span>
-            <span className="es-go" style={{ marginTop: 0 }}><a href="mailto:contact@timetosmile.fr" style={{ color: 'inherit' }}>contact@timetosmile.fr</a></span>
+        <p className="es-sur">Votre espace</p>
+        <h1>Bienvenue{identity?.prenom ? ` ${identity.prenom}` : ''}</h1>
+        <p className="es-sous">Tout ce qu'il faut pour votre événement, au même endroit.</p>
+        {ev && (ev.type || ev.date || ev.lieu) && (
+          <div className="es-ev">
+            {ev.type && <b>{ev.type}</b>}
+            {ev.date && <span>{ev.date}</span>}
+            {ev.lieu && <span>{ev.lieu}</span>}
           </div>
+        )}
+
+        <div className="es-trio">
+          <article className="es-carte es-principale">
+            <span className="es-num">1</span>
+            <span className={`es-pastille ${templateRecu ? 'ok' : 'att'}`}>{templateRecu ? 'Template reçu' : 'À faire'}</span>
+            <h2>Créer votre template</h2>
+            <p>Personnalisez le design de vos photos : un modèle prêt à adapter, votre propre création ou votre lien Canva.</p>
+            <button type="button" className="cx-btn" onClick={() => nav('/studio')}>Ouvrir le Studio</button>
+          </article>
+
+          <article className="es-carte">
+            <span className="es-num">2</span>
+            <span className="es-pastille">{r?.numero || 'Réservation'}</span>
+            <h2>Gérer votre réservation</h2>
+            <p>Récapitulatif, souhaits de livraison et demandes de modification de votre commande.</p>
+            <button type="button" className="cx-btn cx-btn-contour" onClick={() => nav('/reservation')}>Voir ma réservation</button>
+          </article>
+
+          <article className="es-carte">
+            <span className="es-num">3</span>
+            <span className={`es-pastille ${photos ? 'ok' : ''}`}>{photos ? 'Disponibles' : "Après l'événement"}</span>
+            <h2>Retrouver vos photos</h2>
+            <p>{photos
+              ? 'Toutes les photos de votre événement, à télécharger et partager avec vos invités.'
+              : "Vos photos arrivent ici après votre événement. Vous recevrez un email dès qu'elles sont prêtes."}</p>
+            {photos
+              ? <a className="cx-btn cx-btn-contour" href={photos} target="_blank" rel="noreferrer" style={{ textDecoration: 'none' }}>Voir mes photos</a>
+              : <span className="cx-btn es-btn-off">{ev?.date ? `Disponible après le ${ev.date}` : 'Disponible après l’événement'}</span>}
+          </article>
         </div>
+
+        <p className="cx-pied" style={{ marginTop: 24 }}>
+          Une question ? <a href={TEL_LIEN}>{TEL}</a> · <a href="mailto:contact@timetosmile.fr">contact@timetosmile.fr</a>
+        </p>
       </main>
     </div>
   )

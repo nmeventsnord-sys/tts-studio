@@ -81,3 +81,20 @@
 .es-choix button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:var(--ivoire)}
 .es-lien-btn{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1.5px solid var(--navy);border-radius:12px;color:var(--navy);font-size:13px;font-weight:600;text-decoration:none}
 .es-lien-btn:hover{background:var(--navy);color:var(--ivoire)}
+.es-sur{margin:0;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#7D5E00}
+.es .es-sur + h1{margin-top:6px}
+.es-ev{display:inline-flex;gap:14px;flex-wrap:wrap;margin-top:14px;padding:9px 14px;border:1px solid var(--gris);border-radius:12px;background:var(--blanc);font-size:12px}
+.es-ev b{font-weight:600}
+.es-trio{margin-top:22px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:760px){.es-trio{grid-template-columns:1fr}}
+.es-carte{display:flex;flex-direction:column;gap:8px;border:1px solid var(--gris);border-radius:14px;background:var(--blanc);padding:18px;transition:border-color .2s,transform .2s}
+.es-carte:hover{border-color:var(--navy);transform:translateY(-2px)}
+.es-carte p{margin:0;font-size:12px;color:var(--sec);flex:1}
+.es-carte .es-pastille{align-self:flex-start}
+.es-carte .cx-btn{margin-top:6px;font-size:13px;min-height:40px}
+.es-num{font-size:11px;font-weight:700;color:var(--sec)}
+.es-carte.es-principale{background:var(--navy);color:var(--ivoire);border-color:var(--navy)}
+.es-carte.es-principale p{color:#B9C1C3}
+.es-carte.es-principale .es-num{color:var(--jaune)}
+.es-btn-off{background:var(--sable);color:var(--sec);cursor:default}
+.es-btn-off:hover{background:var(--sable)}
