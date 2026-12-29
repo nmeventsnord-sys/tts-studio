@@ -223,3 +223,23 @@
 .es-mdp{margin:10px 0 0;font-size:13px}
 .es-mdp i{font-style:normal;color:var(--sec)}
 @media(max-width:620px){.es-jours{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.es-slots{grid-template-columns:repeat(2,minmax(0,1fr))}.es-bulle{padding:14px}}
+.tb-aide{margin:0 0 14px}
+.tb-aide-btn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;font-weight:600;font-size:14px;color:var(--navy);background:var(--blanc);border:1px solid var(--gris);border-radius:12px;padding:10px 14px;cursor:pointer}
+.tb-aide-btn i{margin-left:auto;font-style:normal;font-weight:500;font-size:12px;color:var(--sec)}
+.tb-q{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#F2C14E;color:#042231;font-weight:700;flex-shrink:0}
+.tb-aide-corps{border:1px solid var(--gris);border-top:0;border-radius:0 0 12px 12px;margin-top:-6px;padding:20px 16px 16px;background:var(--blanc)}
+.tb-etapes{list-style:none;margin:0 0 16px;padding:0}
+.tb-etapes li{display:flex;gap:12px;position:relative;padding-bottom:18px}
+.tb-etapes li:not(:last-child)::before{content:"";position:absolute;left:14px;top:30px;bottom:6px;width:2px;background:#E6E2D6}
+.tb-etapes li:not(:last-child)::after{content:"";position:absolute;left:10px;bottom:2px;border:5px solid transparent;border-top-color:#C9C4B4}
+.tb-n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#042231;color:#FFFDF7;font-weight:700;font-size:13px;flex-shrink:0}
+.tb-etapes b{display:block;font-size:14px;color:var(--navy)}
+.tb-etapes p{margin:2px 0 0;font-size:13px;color:var(--sec);line-height:1.5}
+.tb-video-btn{display:inline-flex;gap:8px;align-items:center}
+.tb-aide-pied{margin:12px 0 0;font-size:12px;color:var(--sec)}
+.st-depot{margin-top:16px;border:2px dashed #C9C4B4;border-radius:14px;padding:28px 16px;text-align:center;cursor:pointer;background:var(--ivoire)}
+.st-depot.sur,.st-depot:hover{border-color:#042231;background:#FBF3DC}
+.st-depot b{display:block;font-size:15px;color:var(--navy);word-break:break-word}
+.st-depot span{display:block;margin-top:4px;font-size:12px;color:var(--sec)}
+.st-lien{margin-top:18px;font-size:13px}
+.st-lien summary{cursor:pointer;font-weight:600;color:var(--navy)}

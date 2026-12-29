@@ -7,6 +7,7 @@ import { useSession } from '../lib/session'
 import { chargerDossier, type Dossier } from '../lib/espace'
 import { parseDate } from '../lib/dates'
 import { supabase } from '../lib/supabase'
+import { uploadBlobs } from '../lib/upload'
 import '../styles/connexion.css'
 
 type Parcours = 'modele' | 'libre' | 'canva'
@@ -30,7 +31,7 @@ export default function Studio() {
   const CHOIX: { k: Parcours; tag: string; titre: string; txt: string; jaune?: boolean }[] = [
     { k: 'modele', tag: 'Le plus simple', jaune: true, titre: "Partir d'un modèle", txt: 'Plus de 900 designs : choisissez un thème, puis le format, et adaptez vos textes.' },
     { k: 'libre', tag: 'Page vierge', titre: 'Créer de A à Z', txt: 'Fond, textes, photos, logo : composez librement.' },
-    { k: 'canva', tag: 'Déjà prêt', titre: 'Envoyer mon Canva', txt: 'Partagez le lien de votre design en accès « peut modifier ».' },
+    { k: 'canva', tag: 'Déjà prêt', titre: 'Importer mon Canva', txt: 'Téléchargez votre design en PNG et glissez-le ici.' },
   ]
 
   return (
@@ -241,23 +242,49 @@ function Modeles() {
         </div>
         <p className="tb-astuce"><b>4 · Les couleurs de votre événement</b> : bouton « Couleurs et filtres » en haut de la galerie. Vous pouvez choisir plusieurs designs et les envoyer ensemble.</p>
       </div>
-      <details className="tb-tuto" open>
-        <summary>Comment personnaliser votre modèle ? <i>la vidéo en 1 minute</i></summary>
-        <video className="tb-video" src="/tuto/personnaliser.mp4?v=2" poster="/tuto/personnaliser.jpg?v=2" controls playsInline preload="metadata" />
-        <ol>
-          <li><b>Cliquez sur un modèle</b>, puis sur <b>« Personnaliser ce design »</b>.</li>
-          <li><b>Changez tous les textes</b> dans les cases à droite (prénoms, date, hashtag) : le modèle se met à jour en direct. La corbeille supprime un texte.</li>
-          <li><b>Le bouton A</b> change la police, la taille et la couleur. <b>Les flèches ← ↑ ↓ →</b> déplacent le texte.</li>
-          <li><b>Votre logo</b> : « Ajouter logo ou image », de préférence un <b>PNG sur fond transparent</b>, puis placez-le avec les flèches.</li>
-          <li>Cliquez sur <b>« Enregistrer »</b> : vos coordonnées sont déjà remplies, cliquez sur « Suivant » et validez l'envoi. Votre modèle arrive directement dans votre réservation.</li>
-        </ol>
-        <p>Un souci, une idée plus précise ? Appelez-nous au 03 74 47 12 36, on s'en occupe avec vous.</p>
-      </details>
+      <TutoModele />
       <div className="tb-cadre">
         {!pret && <div className="tb-attente">Chargement des modèles…</div>}
         <iframe key={src} ref={frame} src={src} title="Choisir et personnaliser un modèle" allow="clipboard-write; screen-wake-lock" />
       </div>
     </section>
+  )
+}
+
+const ETAPES_TUTO: [string, string][] = [
+  ['Choisissez votre modèle', 'Filtrez par occasion, format et couleurs, puis cliquez sur celui qui vous plaît.'],
+  ['Cliquez sur « Personnaliser ce design »', "L'éditeur s'ouvre avec votre modèle."],
+  ['Changez vos textes', 'Prénoms, date, hashtag : tapez dans les cases à droite, le modèle se met à jour en direct. La corbeille supprime un texte.'],
+  ['Réglez le style', 'Le bouton A change la taille, le gras, la couleur et la police.'],
+  ['Placez vos textes', 'Les flèches ← ↑ ↓ → déplacent chaque texte.'],
+  ['Ajoutez votre logo', '« Ajouter logo ou image », de préférence un PNG sur fond transparent, puis placez-le avec les flèches.'],
+  ['Enregistrez et envoyez', 'Cliquez sur « Enregistrer », puis « Suivant » : votre modèle arrive directement dans votre réservation.'],
+]
+
+/** Aide du parcours modèle : « ? » ouvre les 7 étapes, le bouton vidéo lance le tuto filmé. */
+function TutoModele() {
+  const [ouvert, setOuvert] = useState(false)
+  const [video, setVideo] = useState(false)
+  return (
+    <div className="tb-aide">
+      <button type="button" className="tb-aide-btn" aria-expanded={ouvert} onClick={() => setOuvert(!ouvert)}>
+        <span className="tb-q" aria-hidden="true">?</span>Comment personnaliser mon modèle ?<i>{ouvert ? 'Fermer' : '7 étapes'}</i>
+      </button>
+      {ouvert && (
+        <div className="tb-aide-corps">
+          <ol className="tb-etapes">
+            {ETAPES_TUTO.map(([t, d], i) => (
+              <li key={t}><span className="tb-n">{i + 1}</span><div><b>{t}</b><p>{d}</p></div></li>
+            ))}
+          </ol>
+          <button type="button" className="cx-btn tb-video-btn" onClick={() => setVideo(!video)}>
+            <span aria-hidden="true">▶</span> {video ? 'Masquer le tuto vidéo' : 'Voir le tuto vidéo (1 minute)'}
+          </button>
+          {video && <video className="tb-video" src="/tuto/personnaliser.mp4?v=2" poster="/tuto/personnaliser.jpg?v=2" controls autoPlay playsInline />}
+          <p className="tb-aide-pied">Un souci ? Appelez-nous au 03 74 47 12 36, on s'en occupe avec vous.</p>
+        </div>
+      )}
+    </div>
   )
 }
 
@@ -287,43 +314,80 @@ function FormatsVierges() {
 function Canva() {
   const { identity } = useSession()
   const [lien, setLien] = useState('')
+  const [fichier, setFichier] = useState<File | null>(null)
+  const [survol, setSurvol] = useState(false)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
-  const [ok, setOk] = useState(false)
+  const [ok, setOk] = useState('')
+  const champ = useRef<HTMLInputElement>(null)
 
-  async function envoyer(e: FormEvent) {
+  function choisir(f: File | undefined | null) {
+    setErr('')
+    if (!f) return
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(f.type)) return setErr('Format non accepté : exportez votre Canva en PNG (ou en JPG).')
+    if (f.size > 40 * 1024 * 1024) return setErr('Fichier trop lourd (40 Mo maximum).')
+    setFichier(f)
+  }
+
+  async function envoyerFichier() {
+    if (!identity || !fichier) return
+    setBusy(true); setErr('')
+    try {
+      const key = crypto.randomUUID()
+      const url = (await uploadBlobs([{ key, blob: fichier, kind: 'export' }]))[key]
+      await api('send-template', { email: identity.email, prenom: identity.prenom, nom: identity.nom, template: `Design Canva · ${fichier.name}`.slice(0, 150), format: 'Canva (fichier)', png_url: url, annotated_url: url, date_event: identity.evenement?.date ?? '' })
+      setOk('Fichier bien reçu')
+    } catch (x) { setErr((x as Error).message) } finally { setBusy(false) }
+  }
+
+  async function envoyerLien(e: FormEvent) {
     e.preventDefault()
     if (!identity) return
     setBusy(true); setErr('')
     try {
       await api('send-template', { email: identity.email, prenom: identity.prenom, nom: identity.nom, lien_canva: lien.trim(), date_event: identity.evenement?.date ?? '' })
-      setOk(true)
+      setOk('Lien bien reçu')
     } catch (x) { setErr((x as Error).message) } finally { setBusy(false) }
   }
 
   if (ok) return (
     <section className="es-bloc">
-      <h2>Lien bien reçu</h2>
-      <p className="es-sous">Votre design Canva est rattaché à votre dossier. Nous préparons l'impression et revenons vers vous si besoin.</p>
+      <h2>{ok}</h2>
+      <p className="es-sous">Votre design Canva est rattaché à votre réservation. Nous préparons l'impression et revenons vers vous si besoin.</p>
     </section>
   )
 
   return (
     <section className="es-bloc">
-      <h2>Envoyez votre design Canva</h2>
+      <h2>Importez votre design Canva</h2>
       <ol className="st-etapes">
-        <li><b>1</b>Ouvrez votre design dans Canva, puis « Partager ».</li>
-        <li><b>2</b>« Accès via le lien » : choisissez « Toute personne disposant du lien ».</li>
-        <li className="fort"><b>3</b>Réglez le droit sur « Peut modifier » : sans cela, nous ne pouvons pas préparer l'impression.</li>
-        <li><b>4</b>Copiez le lien et collez-le ci-dessous.</li>
+        <li><b>1</b>Dans Canva, cliquez sur « Partager », puis « Télécharger ».</li>
+        <li><b>2</b>Choisissez le format « PNG ».</li>
+        <li className="fort"><b>3</b>Cochez « Arrière-plan transparent » si vous l'avez : les photos apparaîtront dans les zones vides. Si vous ne l'avez pas, ce n'est pas grave, envoyez-le tel quel.</li>
+        <li><b>4</b>Glissez le fichier ci-dessous : il arrive directement dans votre réservation.</li>
       </ol>
-      <form onSubmit={envoyer}>
-        <label className="cx-champ" style={{ marginTop: 14 }}><span>Lien de votre design Canva</span>
-          <input type="url" required placeholder="https://www.canva.com/design/…" value={lien} onChange={(e) => setLien(e.target.value)} />
-        </label>
-        {err && <p className="cx-msg cx-err">{err}</p>}
-        <div className="es-actions"><button className="cx-btn" disabled={busy}>{busy ? 'Envoi…' : 'Envoyer mon design'}</button></div>
-      </form>
+      <div className={`st-depot${survol ? ' sur' : ''}`} role="button" tabIndex={0} aria-label="Déposer votre fichier Canva"
+        onClick={() => champ.current?.click()} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); champ.current?.click() } }}
+        onDragOver={(e) => { e.preventDefault(); setSurvol(true) }} onDragLeave={() => setSurvol(false)}
+        onDrop={(e) => { e.preventDefault(); setSurvol(false); choisir(e.dataTransfer.files[0]) }}>
+        <input ref={champ} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(e) => choisir(e.target.files?.[0])} />
+        {fichier
+          ? <><b>{fichier.name}</b><span>{(fichier.size / 1024 / 1024).toFixed(1).replace('.', ',')} Mo · cliquez pour changer de fichier</span></>
+          : <><b>Glissez votre fichier Canva ici</b><span>ou cliquez pour le choisir · PNG de préférence</span></>}
+      </div>
+      {err && <p className="cx-msg cx-err">{err}</p>}
+      <div className="es-actions"><button type="button" className="cx-btn" disabled={busy || !fichier} onClick={envoyerFichier}>{busy ? 'Envoi…' : 'Envoyer mon design'}</button></div>
+
+      <details className="st-lien">
+        <summary>Vous préférez nous partager le lien Canva ?</summary>
+        <p className="es-sous">Dans Canva : « Partager », accès « Toute personne disposant du lien », droit « Peut modifier », puis copiez le lien.</p>
+        <form onSubmit={envoyerLien}>
+          <label className="cx-champ"><span>Lien de votre design Canva</span>
+            <input type="url" required placeholder="https://www.canva.com/design/…" value={lien} onChange={(e) => setLien(e.target.value)} />
+          </label>
+          <div className="es-actions"><button className="cx-btn cx-btn-contour" disabled={busy}>{busy ? 'Envoi…' : 'Envoyer le lien'}</button></div>
+        </form>
+      </details>
     </section>
   )
 }
