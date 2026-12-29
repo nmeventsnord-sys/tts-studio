@@ -64,6 +64,8 @@ export default handler(async (req) => {
         },
         devis_pdf: typeof d.quote.pdf_url === 'string' && d.quote.pdf_url.startsWith('http') ? d.quote.pdf_url : null,
         lien_photos: typeof p.lien_photos === 'string' && p.lien_photos.startsWith('http') ? p.lien_photos : null,
+        // Mot de passe des transferts photos (TransferNow) : affiché seulement dans l'espace connecté.
+        photos_mdp: typeof p.lien_photos === 'string' && /transfernow/i.test(p.lien_photos) ? (process.env.PHOTOS_MDP || 'TTS01') : null,
         template_statut: p.template_statut ?? '',
         template,
       },
@@ -80,7 +82,7 @@ export default handler(async (req) => {
     const { error } = await admin.from('espace_demandes').insert({ user_id: user.id, email: user.email, quote_id: quoteId, type: 'livraison', donnees })
     if (error) throw new HttpError(500, error.message)
     const lignes = Object.entries(donnees).filter(([, v]) => v).map(([k, v]) => `<tr><td style="padding:3px 12px 3px 0;color:#44586A">${esc(k.replace(/_/g, ' '))}</td><td style="padding:3px 0">${esc(v)}</td></tr>`).join('')
-    await notifier(`Souhaits de livraison · ${qui}`, `<p><b>${esc(qui)}</b> · ${esc(user.email)} · devis ${esc(String(d.quote.numero ?? ''))}</p><table style="font-size:13px">${lignes}</table>`).catch(() => undefined)
+    await notifier(`Souhaits de livraison · ${qui}`, `<p><b>${esc(qui)}</b> · ${esc(user.email)} · devis ${esc(String(d.quote.numero ?? ''))}</p><p><b>Créneaux souhaités, à valider</b> (${d.presta.mode_livraison === 'retrait' ? 'retrait' : 'livraison'})</p><table style="font-size:13px">${lignes.replace(/(\d{4})-(\d{2})-(\d{2})/g, '$3/$2/$1')}</table>`).catch(() => undefined)
     return { ok: true }
   }
 

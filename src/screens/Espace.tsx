@@ -43,7 +43,7 @@ export default function Espace() {
     { l: 'Template', s: templateRecu ? 'reçu' : limite ? `avant le ${jourMois(limite)}` : '' },
     { l: livraison ? 'Livraison' : 'Retrait', s: dateLiv ? jourMois(dateLiv) : '' },
     { l: 'Événement', s: dateEv ? jourMois(dateEv) : '' },
-    { l: 'Photos', s: photos ? 'disponibles' : dateEv ? `dès le ${jourMois(ajouterJours(dateEv, 1))}` : '' },
+    { l: 'Photos', s: photos ? 'disponibles' : dateEv ? 'après votre événement' : '' },
   ]
 
   const borne = r?.prestations[0]?.libelle ?? ''
@@ -119,12 +119,14 @@ export default function Espace() {
             <div className="es-h"><span className="es-num">3 · Photos</span><span className={`es-pastille ${photos ? 'ok' : ''}`}>{photos ? 'Disponibles' : "Après l'événement"}</span></div>
             <h2>Retrouver vos photos</h2>
             <p>{photos
-              ? 'Toutes les photos de votre événement, à télécharger et partager avec vos invités.'
+              ? 'Merci de trouver ci-dessous les photos de votre événement, à télécharger et partager avec vos invités.'
               : "Elles arrivent ici après votre événement. Vous recevrez un email dès qu'elles sont prêtes."}</p>
             <div className="es-mini"><span>Numériques illimitées</span><span>À partager avec vos invités</span></div>
             {photos
               ? <a className="cx-btn cx-btn-contour" href={photos} target="_blank" rel="noreferrer" style={{ textDecoration: 'none' }}>Voir mes photos</a>
-              : <span className="cx-btn es-btn-off">{dateEv ? `Disponible après le ${jourMois(dateEv)}` : 'Disponible après l’événement'}</span>}
+              : null}
+            {photos && r?.photos_mdp ? <p className="es-mdp">Mot de passe du téléchargement : <b>{r.photos_mdp}</b> <i>(majuscules ou minuscules)</i></p> : null}
+            {photos ? null : <span className="cx-btn es-btn-off">{dateEv ? `Disponible après le ${jourMois(dateEv)}` : 'Disponible après l’événement'}</span>}
           </article>
         </section>
 

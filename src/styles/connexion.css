@@ -200,3 +200,26 @@
 .tb-tuto ol{margin:12px 0 8px;padding-left:20px;display:grid;gap:6px}
 .tb-tuto p{margin:0;font-size:12px}
 .tb-video{display:block;width:100%;max-width:760px;margin:12px auto 4px;border-radius:10px;background:#042231;aspect-ratio:1280/672}
+.es-mode{margin:0 0 14px;font-size:13px;line-height:1.6;background:#EEF3F5;border-radius:10px;padding:12px 14px}
+.es-mode .cx-lien,.es-samedi .cx-lien{font-weight:700;font-size:inherit;padding:0}
+.es-bulle{border:1px solid var(--gris);border-radius:14px;padding:18px;margin-top:14px;background:var(--blanc)}
+.es-bulle-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.es-bulle-h h3{margin:0;font-size:15px;color:var(--navy)}
+.es-bulle-h i{font-style:normal;font-size:12px;font-weight:600;padding:5px 12px;border-radius:999px;background:#F2C14E;color:#042231}
+.es-bulle-h i.vide{background:#F3F1EA;color:#44586A}
+.es-bulle em{font-style:normal;color:#B3261E}
+.es-lab{display:block;font-size:12px;font-weight:600;color:var(--sec);margin:12px 0 6px}
+.es-jours{display:flex;flex-wrap:wrap;gap:8px}
+.es-slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.es-jours button,.es-slots button{font:inherit;font-weight:600;font-size:14px;color:var(--navy);background:var(--blanc);border:1.5px solid #D9D5C8;border-radius:12px;padding:8px 14px;min-height:50px;cursor:pointer}
+.es-jours small{display:block;font-weight:500;font-size:11px;color:var(--sec)}
+.es-jours button[aria-pressed=true],.es-slots button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:var(--ivoire)}
+.es-jours button[aria-pressed=true] small{color:#F2C14E}
+.es-jours button:disabled{background:#F3F1EA;border-style:dashed;color:#6B7780;cursor:not-allowed}
+.es-samedi{margin:14px 0 0;font-size:13px;line-height:1.6;background:#FBF3DC;border-radius:10px;padding:12px 14px}
+.es-adresse{padding:12px 16px;border-radius:12px;background:#042231;color:#FFFDF7}
+.es-adresse b{display:block;font-size:15px}
+.es-adresse small{font-size:12px;opacity:.8}
+.es-mdp{margin:10px 0 0;font-size:13px}
+.es-mdp i{font-style:normal;color:var(--sec)}
+@media(max-width:620px){.es-jours{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.es-slots{grid-template-columns:repeat(2,minmax(0,1fr))}.es-bulle{padding:14px}}

@@ -16,6 +16,7 @@ export type Reservation = {
   livraison: { mode: string; adresse: string; date: string; heure: string; adresse_recuperation: string; date_recuperation: string; heure_recuperation: string }
   devis_pdf: string | null
   lien_photos: string | null
+  photos_mdp: string | null
   template_statut: string
   template: TemplateEnvoye
 }
