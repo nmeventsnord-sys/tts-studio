@@ -13,7 +13,7 @@ def hexcol(style):
         return '#%02x%02x%02x' % (round(r*255), round(g*255), round(b*255))
     except Exception: return '#1a1410'
 
-def convert(path, out_png):
+def convert_psd(path, out_png):
     psd = PSDImage.open(path); W, H = psd.size
     holes, texts, pixels = [], [], []
     def walk(layers, ctx):
@@ -31,7 +31,8 @@ def convert(path, out_png):
         canvas.paste((0, 0, 0, 0), (x0, y0, x1, y1))
     for ctx, l in [p for p in pixels if p[0] != 'Bg']:
         canvas.alpha_composite(l.composite().convert('RGBA'), (l.left, l.top))
-    canvas.save(out_png, optimize=True)
+    if out_png.endswith('.webp'): canvas.save(out_png, 'WEBP', quality=88, method=5)
+    else: canvas.save(out_png, optimize=True)
     defs = []
     for l in texts:
         st = l.engine_dict['StyleRun']['RunArray'][0]['StyleSheet']['StyleSheetData']
@@ -40,7 +41,7 @@ def convert(path, out_png):
         ps = fonts[int(st.get('Font', 0))]
         txt = l.text.strip()
         role = 'other'
-        if re.fullmatch(r'templatesbooth\.com', txt, re.I): txt = '#VotreHashtag'
+        if re.search(r'templatesbooth', txt, re.I): txt = '#VotreHashtag'
         if re.search(r'\d{2}[./]\d{2}|\d{4}', txt): role = 'date'
         x0, y0, x1, y1 = l.bbox
         defs.append({'t': txt, 'x': round((x0 + x1) / 2 / W, 4), 'y': round((y0 + y1) / 2 / H, 4),
@@ -50,4 +51,4 @@ def convert(path, out_png):
             'fonts': sorted({d['f'] for d in defs})}
 
 if __name__ == '__main__':
-    print(json.dumps(convert(sys.argv[1], sys.argv[2]), ensure_ascii=False, indent=1))
+    print(json.dumps(convert_psd(sys.argv[1], sys.argv[2]), ensure_ascii=False, indent=1))

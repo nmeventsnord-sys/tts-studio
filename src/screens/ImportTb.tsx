@@ -20,6 +20,11 @@ export default function ImportTb() {
       })
       lignes.push(`${error ? 'ERREUR' : 'ok'} ${f.name}${error ? ' ' + error.message : ''}`)
     }
+    // Fiche thème : une fois les images en place
+    for (const f of Array.from(files).filter((x) => x.name.endsWith('__theme.json'))) {
+      const { data, error } = await supabase.rpc('tb_import_theme', { p: JSON.parse(await f.text()) })
+      lignes.push(`${error ? 'ERREUR thème ' + error.message : 'thème ' + data}`)
+    }
     setN((x) => x + 1)
     setLog((l) => [...lignes, ...l].slice(0, 400))
   }
