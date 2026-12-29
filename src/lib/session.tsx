@@ -12,8 +12,8 @@ type Ctx = {
   ready: boolean
   identity: Identity | null
   recovery: boolean
-  /** Entrée client : email de réservation seul (vérifié dans Zing), sans mot de passe. */
-  enter: (email: string) => Promise<void>
+  /** Espace client en un clic : email de réservation + mot de passe (compte créé si besoin). */
+  enter: (email: string, password: string) => Promise<void>
   /** Accès équipe : email + mot de passe (comptes Zing, mode master). */
   signIn: (email: string, password: string) => Promise<void>
   signUp: (g: Guest & { password: string }) => Promise<void>
@@ -24,6 +24,7 @@ type Ctx = {
 }
 
 const GUEST_KEY = 'tts-studio-guest'
+export const NOT_FOUND = "Cet email ne correspond à aucune réservation. Utilise l'adresse donnée lors de ta commande, ou écris-nous à contact@timetosmile.fr."
 const SessionCtx = createContext<Ctx | null>(null)
 
 const readGuest = (): Guest | null => {
@@ -60,10 +61,21 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     localStorage.removeItem(GUEST_KEY); setGuest(null)
   }, [])
 
-  const enter = useCallback(async (email: string) => {
-    const { token_hash } = await api<{ token_hash: string }>('enter', { email: normEmail(email) })
-    const { error } = await supabase.auth.verifyOtp({ token_hash, type: 'magiclink' })
-    if (error) throw new Error('Connexion impossible pour le moment. Réessaie dans un instant.')
+  const enter = useCallback(async (email: string, password: string) => {
+    const e = normEmail(email)
+    const r = await api<{ reservation: boolean; created: boolean }>('enter', { email: e, password })
+    const { error } = await supabase.auth.signInWithPassword({ email: e, password })
+    if (error) {
+      if (!r.reservation) throw new Error(NOT_FOUND)
+      throw new Error(/invalid login/i.test(error.message)
+        ? 'Mot de passe incorrect. Utilise « Mot de passe oublié ? » si besoin.'
+        : error.message)
+    }
+    // Profil à jour avec la fiche Zing (prénom, nom, événement)
+    if (r.reservation) {
+      await api('enter', { action: 'profil' }).catch(() => undefined)
+      await supabase.auth.refreshSession().catch(() => undefined)
+    }
     localStorage.removeItem(GUEST_KEY); setGuest(null)
   }, [])
 
