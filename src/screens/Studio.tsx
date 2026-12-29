@@ -148,7 +148,8 @@ function Modeles() {
           },
         }, TB_ORIGIN)
       }
-      if (m.type === 'tbw:submitted' || m.type === 'tbw:edited') setEnvoye(true)
+      const ev = m as { type?: string; name?: string }
+      if (ev.type === 'tbw:event' && (ev.name === 'submitted' || ev.name === 'edited')) setEnvoye(true)
     }
     window.addEventListener('message', onMsg)
     return () => window.removeEventListener('message', onMsg)
