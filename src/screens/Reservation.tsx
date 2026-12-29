@@ -80,13 +80,17 @@ const RETRAIT = "Time To Smile, Villeneuve-d'Ascq"
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 const ouvre = (d: Date) => d.getDay() >= 1 && d.getDay() <= 5
 const enClair = (v: string) => v ? new Date(`${v}T12:00:00`).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) : ''
-/** Jours proposés : du lundi au vendredi ; samedi et dimanche affichés grisés, sans créneau. */
+/**
+ * Jours proposés, du lundi au vendredi.
+ * Livraison : les 3 jours avant l'événement et le jour même ; un samedi reste affiché, grisé.
+ * Retour : les 3 premiers jours ouvrés après l'événement (rien le week-end).
+ */
 function jours(ev: Date | null, avant: boolean) {
   if (!ev) return []
   const L: Date[] = []
-  if (avant) for (let i = -3; i <= 0; i++) L.push(ajouterJours(ev, i))
-  else for (let i = ouvre(ev) ? 1 : 0; i <= 4; i++) L.push(ajouterJours(ev, i))
-  return L.map((d) => ({ v: iso(d), nom: d.toLocaleDateString('fr-FR', { weekday: 'long' }).replace(/^./, (c) => c.toUpperCase()), sous: ouvre(d) ? jourMois(d) : 'pas de créneau', ok: ouvre(d) }))
+  if (avant) { for (let i = -3; i <= 0; i++) { const d = ajouterJours(ev, i); if (d.getDay() !== 0) L.push(d) } }
+  else for (let i = 1; L.length < 3 && i < 10; i++) { const d = ajouterJours(ev, i); if (ouvre(d)) L.push(d) }
+  return L.map((d) => ({ v: iso(d), nom: d.toLocaleDateString('fr-FR', { weekday: 'long' }).replace(/^./, (c) => c.toUpperCase()), sous: jourMois(d), ok: ouvre(d) }))
 }
 
 function Creneau({ num, titre, liste, date, heure, onDate, onHeure, children }: { num: number; titre: string; liste: ReturnType<typeof jours>; date: string; heure: string; onDate: (v: string) => void; onHeure: (v: string) => void; children?: React.ReactNode }) {
@@ -166,11 +170,14 @@ function SouhaitsLivraison({ livraison, adresse, dateEv, initial }: { livraison:
 
         <Creneau num={2} titre={livraison ? 'Livraison et installation' : 'Retrait de la borne'} liste={jours(ev, true)} date={f.date_livraison ?? ''} heure={f.heure_livraison ?? ''}
           onDate={(v) => val('date_livraison', v)} onHeure={(v) => val('heure_livraison', v)}>
-          <p className="es-samedi">Pas de créneau le samedi. Si {livraison ? 'la livraison' : 'le retrait'} le samedi est impérati{livraison ? 've' : 'f'}, appelez-nous au <a href={TEL_LIEN}><b>{TEL}</b></a> ou{' '}
+          <p className="es-samedi">Si {livraison ? 'la livraison' : 'le retrait'} le samedi est impérati{livraison ? 've' : 'f'}, appelez-nous au <a href={TEL_LIEN}><b>{TEL}</b></a> ou{' '}
             <button type="button" className="cx-lien" onClick={() => signaler(livraison ? 'Livraison le samedi' : 'Retrait le samedi', `Le client a impérativement besoin d'${livraison ? 'une livraison' : 'un retrait'} le samedi : à rappeler pour fixer un créneau.`, 'Demande envoyée : nous vous rappelons pour fixer un créneau le samedi.')}>cliquez ici</button> : nous vous rappellerons pour fixer un créneau.</p>
         </Creneau>
         <Creneau num={3} titre="Retour de la borne" liste={jours(ev, false)} date={f.date_recuperation ?? ''} heure={f.heure_recuperation ?? ''}
-          onDate={(v) => val('date_recuperation', v)} onHeure={(v) => val('heure_recuperation', v)} />
+          onDate={(v) => val('date_recuperation', v)} onHeure={(v) => val('heure_recuperation', v)}>
+          <p className="es-samedi">Si {livraison ? 'la récupération' : 'le retour'} le week-end est impérati{livraison ? 've' : 'f'}, appelez-nous au <a href={TEL_LIEN}><b>{TEL}</b></a> ou{' '}
+            <button type="button" className="cx-lien" onClick={() => signaler('Retour le week-end', 'Le client a impérativement besoin que la borne soit reprise ou rapportée le week-end : à rappeler pour fixer un créneau.', 'Demande envoyée : nous vous rappelons pour fixer un créneau le week-end.')}>merci de nous le dire ici</button> : nous vous rappellerons.</p>
+        </Creneau>
 
         <div className="es-actions">
           <button className="cx-btn" disabled={busy}>{busy ? 'Envoi…' : 'Envoyer mes créneaux'}</button>

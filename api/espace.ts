@@ -1,4 +1,4 @@
-import { currentUser, handler, HttpError, str, supabaseAdmin } from './_lib/http.js'
+import { currentUser, handler, HttpError, isEmail, str, supabaseAdmin } from './_lib/http.js'
 import { esc, layout, sendMail } from './_lib/brevo.js'
 import { findDossier } from './_lib/reservation.js'
 
@@ -19,10 +19,20 @@ const CHAMPS_LIVRAISON = [
 export default handler(async (req) => {
   const user = await currentUser(req)
   if (!user?.email) throw new HttpError(401, 'Connectez-vous pour accéder à votre espace.')
-  const d = await findDossier(user.email)
-  if (!d) throw new HttpError(404, "Aucune réservation n'est liée à cet email.")
   const admin = supabaseAdmin()
   const b = req.body ?? {}
+
+  // Vue équipe : un compte Zing « admin » ou « collaborateur » liste les clients et ouvre leur espace, en lecture seule.
+  const voir = isEmail(b.voir) ? b.voir.trim().toLowerCase().replace(/[,()"\\]/g, '') : null
+  if (voir || b.action === 'clients') {
+    const { data: roles } = await admin.from('user_roles').select('role').eq('user_id', user.id)
+    if (!roles?.some((r) => r.role === 'admin' || r.role === 'collaborateur')) throw new HttpError(403, "Ce compte n'a pas accès à la vue équipe.")
+    if (b.action === 'clients') return { clients: await listerClients() }
+    if (b.action !== 'dossier') throw new HttpError(403, 'Vue équipe : lecture seule, rien n\'est envoyé.')
+  }
+  const cible = voir ?? user.email
+  const d = await findDossier(cible)
+  if (!d) throw new HttpError(404, "Aucune réservation n'est liée à cet email.")
   const quoteId = String(d.quote.id)
 
   if (b.action === 'dossier') {
@@ -32,7 +42,7 @@ export default handler(async (req) => {
     const p = d.presta
     const { data: soum } = await admin.from('templatesbooth_soumissions')
       .select('titre,layout,fichier_url,apercu_url,updated_at')
-      .or(`quote_id.eq.${quoteId.replace(/[^\w-]/g, '')},email.eq.${user.email.toLowerCase()}`)
+      .or(`quote_id.eq.${quoteId.replace(/[^\w-]/g, '')},email.eq.${cible.toLowerCase()}`)
       .order('updated_at', { ascending: false }).limit(1)
     const s = soum?.[0]
     const zing = Array.isArray(p.templates) ? (p.templates as { url?: string; name?: string; format?: string; received_at?: string }[]) : []
@@ -98,6 +108,28 @@ export default handler(async (req) => {
 
   throw new HttpError(400, 'Action inconnue.')
 })
+
+/** Tous les dossiers, du plus récent au plus ancien (vue équipe). */
+async function listerClients() {
+  const admin = supabaseAdmin()
+  const { data: ps, error } = await admin.from('prestations')
+    .select('quote_id,date_evenement,type_evenement,lieu_evenement,mode_livraison,template_statut,lien_photos,created_at')
+    .order('created_at', { ascending: false }).limit(500)
+  if (error) throw new HttpError(500, error.message)
+  const qids = [...new Set((ps ?? []).map((p) => p.quote_id).filter(Boolean))] as string[]
+  const { data: qs } = await admin.from('quotes').select('id,contact_id,numero').in('id', qids)
+  const cids = [...new Set((qs ?? []).map((q) => q.contact_id).filter(Boolean))] as string[]
+  const { data: cs } = await admin.from('clients').select('id,email,prenom,nom,full_name').in('id', cids)
+  const Q = new Map((qs ?? []).map((q) => [String(q.id), q])), C = new Map((cs ?? []).map((c) => [String(c.id), c]))
+  return (ps ?? []).map((p) => {
+    const q = Q.get(String(p.quote_id)); const c = q ? C.get(String(q.contact_id)) : undefined
+    return {
+      email: c?.email ?? '', nom: (`${c?.prenom ?? ''} ${c?.nom ?? ''}`.trim() || c?.full_name || '') as string, numero: q?.numero ?? '',
+      date: p.date_evenement ?? '', type: p.type_evenement ?? '', lieu: p.lieu_evenement ?? '', mode: p.mode_livraison ?? '',
+      template: !!p.template_statut && p.template_statut !== 'en_attente' && !/"template":0/.test(String(p.template_statut)), photos: !!p.lien_photos,
+    }
+  }).filter((x) => x.email)
+}
 
 function notifier(sujet: string, html: string) {
   return sendMail({

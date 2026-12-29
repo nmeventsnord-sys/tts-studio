@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useSession } from '../lib/session'
 import { EspaceTop } from '../components/EspaceTop'
-import { chargerDossier, TEL, TEL_LIEN, type Dossier } from '../lib/espace'
+import { chargerDossier, TEL, TEL_LIEN, type Dossier, vueClient } from '../lib/espace'
 import { ajouterJours, dateCourte, dateLongue, jourMois, joursAvant, parseDate } from '../lib/dates'
 import '../styles/connexion.css'
 
@@ -57,7 +57,7 @@ export default function Espace() {
         <section className="es-tete">
           <div>
             <p className="es-sur">Votre espace</p>
-            <h1>{passe ? 'Merci' : 'Bienvenue'}{identity?.prenom ? ` ${identity.prenom}` : ''}</h1>
+            <h1>{passe ? 'Merci' : 'Bienvenue'}{(vueClient() ? r?.nom.split(' ')[0] : identity?.prenom) ? ` ${vueClient() ? r?.nom.split(' ')[0] : identity?.prenom}` : ''}</h1>
             <div className="es-evl">
               {ev?.type && <b>{ev.type}</b>}
               {dateEv ? <span>{dateLongue(dateEv)}</span> : ev?.date && <span>{ev.date}</span>}

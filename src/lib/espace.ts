@@ -23,9 +23,15 @@ export type Reservation = {
 export type Souhaits = Record<string, string>
 export type Dossier = { reservation: Reservation; souhaits: { donnees: Souhaits; created_at: string } | null }
 
-export const chargerDossier = () => api<Dossier>('espace', { action: 'dossier' })
-export const enregistrerSouhaits = (donnees: Souhaits) => api('espace', { action: 'livraison', donnees })
-export const demanderModification = (objet: string, message: string) => api('espace', { action: 'modification', objet, message })
+/** Vue équipe : email du client dont l'espace est affiché (lecture seule), sinon null. */
+export const vueClient = () => { try { return sessionStorage.getItem('tts-vue') } catch { return null } }
+export const ouvrirVue = (email: string | null) => { try { if (email) sessionStorage.setItem('tts-vue', email); else sessionStorage.removeItem('tts-vue') } catch { /* navigation privée */ } }
+export type ClientEquipe = { email: string; nom: string; numero: string; date: string; type: string; lieu: string; mode: string; template: boolean; photos: boolean }
+export const listerClients = () => api<{ clients: ClientEquipe[] }>('espace', { action: 'clients' })
+
+export const chargerDossier = () => api<Dossier>('espace', { action: 'dossier', voir: vueClient() ?? undefined })
+export const enregistrerSouhaits = (donnees: Souhaits) => api('espace', { action: 'livraison', donnees, voir: vueClient() ?? undefined })
+export const demanderModification = (objet: string, message: string) => api('espace', { action: 'modification', objet, message, voir: vueClient() ?? undefined })
 
 export const euros = (n: number) => n.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR', minimumFractionDigits: n % 1 ? 2 : 0 })
 export const TEL = '03 74 47 12 36'
