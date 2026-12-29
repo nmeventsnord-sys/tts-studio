@@ -13,7 +13,9 @@ type Ctx = {
   identity: Identity | null
   recovery: boolean
   /** Espace client en un clic : email de réservation + mot de passe (compte créé si besoin). */
-  enter: (email: string, password: string) => Promise<void>
+  enter: (email: string, password: string) => Promise<EnterResult>
+  /** Renvoie le lien de validation de l'espace. */
+  resend: (email: string) => Promise<void>
   /** Accès équipe : email + mot de passe (comptes Zing, mode master). */
   signIn: (email: string, password: string) => Promise<void>
   signUp: (g: Guest & { password: string }) => Promise<void>
@@ -23,6 +25,8 @@ type Ctx = {
   signOut: () => Promise<void>
 }
 
+/** connecte : session ouverte · a-valider : espace créé, email parti · non-valide : espace pas encore validé */
+export type EnterResult = 'connecte' | 'a-valider' | 'non-valide'
 const GUEST_KEY = 'tts-studio-guest'
 export const NOT_FOUND = "Cet email ne correspond à aucune réservation. Utilise l'adresse donnée lors de ta commande, ou écris-nous à contact@timetosmile.fr."
 const SessionCtx = createContext<Ctx | null>(null)
@@ -61,22 +65,28 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     localStorage.removeItem(GUEST_KEY); setGuest(null)
   }, [])
 
-  const enter = useCallback(async (email: string, password: string) => {
+  const enter = useCallback(async (email: string, password: string): Promise<EnterResult> => {
     const e = normEmail(email)
-    const r = await api<{ reservation: boolean; created: boolean }>('enter', { email: e, password })
+    const r = await api<{ statut: 'envoye' | 'existant' | 'sans-reservation' }>('enter', { email: e, password, redirectTo: `${location.origin}/` })
+    if (r.statut === 'envoye') return 'a-valider'
     const { error } = await supabase.auth.signInWithPassword({ email: e, password })
     if (error) {
-      if (!r.reservation) throw new Error(NOT_FOUND)
+      if (r.statut === 'sans-reservation') throw new Error(NOT_FOUND)
+      if (/not confirmed/i.test(error.message)) return 'non-valide'
       throw new Error(/invalid login/i.test(error.message)
         ? 'Mot de passe incorrect. Utilise « Mot de passe oublié ? » si besoin.'
         : error.message)
     }
-    // Profil à jour avec la fiche Zing (prénom, nom, événement)
-    if (r.reservation) {
+    if (r.statut === 'existant') {
       await api('enter', { action: 'profil' }).catch(() => undefined)
       await supabase.auth.refreshSession().catch(() => undefined)
     }
     localStorage.removeItem(GUEST_KEY); setGuest(null)
+    return 'connecte'
+  }, [])
+
+  const resend = useCallback(async (email: string) => {
+    await api('enter', { action: 'renvoi', email: normEmail(email), redirectTo: `${location.origin}/` })
   }, [])
 
   const signUp = useCallback(async (g: Guest & { password: string }) => {
@@ -111,8 +121,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   )
 
   const value = useMemo(
-    () => ({ ready, identity, recovery, enter, signIn, signUp, forgot, setPassword, startGuest, signOut }),
-    [ready, identity, recovery, enter, signIn, signUp, forgot, setPassword, startGuest, signOut],
+    () => ({ ready, identity, recovery, enter, resend, signIn, signUp, forgot, setPassword, startGuest, signOut }),
+    [ready, identity, recovery, enter, resend, signIn, signUp, forgot, setPassword, startGuest, signOut],
   )
   return <SessionCtx.Provider value={value}>{children}</SessionCtx.Provider>
 }

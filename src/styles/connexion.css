@@ -1,0 +1,38 @@
+/* Connexion — style du site timetosmile.fr (design-system/time-to-smile/MASTER.md) */
+.cx{--navy:#042231;--jaune:#F4C040;--ivoire:#FFFDF7;--gris:#E6E2D6;--sec:#44586A;--rouge:#B42318;--rouge-fond:#FDECEA;--vert:#1E7A4A;--vert-fond:#E7F4EC;--ocre:#7D5E00;
+  min-height:100vh;background:var(--ivoire);color:var(--navy);font-family:Montserrat,ui-sans-serif,system-ui,sans-serif;font-size:15px;line-height:1.55;
+  display:flex;justify-content:center;padding:40px 18px}
+.cx *{box-sizing:border-box}
+.cx-in{width:100%;max-width:440px;display:flex;flex-direction:column;gap:22px}
+.cx-logo{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--navy);font-weight:800;font-size:17px;letter-spacing:-.02em;align-self:center}
+.cx-logo img{display:block;border-radius:12px}
+.cx-card{background:#fff;border:1px solid var(--gris);border-radius:14px;padding:32px 28px}
+.cx-card form{display:flex;flex-direction:column}
+.cx h1{font-size:26px;line-height:1.15;font-weight:800;letter-spacing:-.03em;margin:0 0 10px}
+.cx-sur{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ocre);margin:0 0 8px}
+.cx-txt{color:var(--sec);margin:0 0 22px}
+.cx-txt b{color:var(--navy);font-weight:600}
+.cx-champ{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.cx-champ > span:first-child{font-size:13px;font-weight:600}
+.cx-champ small{font-size:12px;color:var(--sec)}
+.cx input{width:100%;height:48px;border:1px solid var(--gris);border-radius:12px;padding:0 14px;font:inherit;color:var(--navy);background:#fff;outline:none;transition:border-color .2s}
+.cx input::placeholder{color:#8A97A3}
+.cx input:focus{border-color:var(--navy)}
+.cx-pw{position:relative;display:block}
+.cx-pw input{padding-right:92px}
+.cx-pw button{position:absolute;right:6px;top:6px;height:36px;padding:0 12px;border:none;background:transparent;font:inherit;font-size:13px;font-weight:600;color:var(--navy);cursor:pointer;border-radius:8px}
+.cx-btn{height:48px;margin-top:6px;border:none;border-radius:12px;background:var(--jaune);color:var(--navy);font:inherit;font-weight:700;font-size:15px;cursor:pointer;transition:filter .2s}
+.cx-btn:hover{filter:brightness(.97)}
+.cx-btn:disabled{opacity:.6;cursor:default}
+.cx-btn-contour{background:transparent;border:1.5px solid var(--navy);width:100%}
+.cx-lien{align-self:center;margin-top:14px;background:none;border:none;font:inherit;font-size:13px;font-weight:600;color:var(--navy);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:44px}
+.cx-card > .cx-lien{display:block;margin-left:auto;margin-right:auto}
+.cx-aide{font-size:13px;color:var(--sec);margin:0 0 16px}
+.cx-centre{text-align:center;margin:14px 0 0}
+.cx-err{background:var(--rouge-fond);color:var(--rouge);border-radius:12px;padding:12px 14px;font-size:14px;margin:0 0 16px}
+.cx-ok{background:var(--vert-fond);color:var(--vert);border-radius:12px;padding:12px 14px;font-size:14px;margin:0}
+.cx-pied{text-align:center;font-size:13px;color:var(--sec);margin:0}
+.cx-pied a{color:var(--navy);font-weight:600}
+.cx :focus-visible{outline:3px solid var(--jaune);outline-offset:2px}
+@media(max-width:480px){.cx{padding:24px 14px}.cx-card{padding:26px 20px}.cx h1{font-size:23px}}
+@media(prefers-reduced-motion:reduce){.cx *{transition:none!important}}

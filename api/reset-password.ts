@@ -1,5 +1,5 @@
 import { handler, HttpError, isEmail, supabaseAdmin } from './_lib/http.js'
-import { esc, layout, sendMail } from './_lib/brevo.js'
+import { bouton, layout, NOREPLY, sendMail } from './_lib/brevo.js'
 
 /** Mot de passe oublié : lien de récupération Supabase, envoyé par Brevo aux couleurs du Studio. */
 export default handler(async (req) => {
@@ -20,13 +20,15 @@ export default handler(async (req) => {
   if (error || !data?.properties?.action_link) return { ok: true }
 
   await sendMail({
+    sender: NOREPLY,
     to: [{ email: email.trim() }],
-    subject: 'Ton nouveau mot de passe · Time To Smile Studio',
+    subject: 'Votre nouveau mot de passe Time To Smile',
     html: layout(
-      'Mot de passe oublié',
-      `<p>Bonjour,</p><p>Clique sur le bouton ci-dessous pour choisir un nouveau mot de passe. Le lien est valable 1 heure.</p>
-<p style="margin:24px 0"><a href="${esc(data.properties.action_link)}" style="background:#F2C12E;color:#0C2830;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:10px;display:inline-block">Choisir mon mot de passe</a></p>
-<p style="color:#6b7478;font-size:12px">Tu n'as rien demandé ? Ignore simplement cet email.</p>`,
+      'Choisissez un nouveau mot de passe',
+      `<p style="margin:0 0 14px">Bonjour,</p>
+<p style="margin:0">Cliquez sur le bouton ci-dessous pour choisir un nouveau mot de passe pour votre espace Time To Smile. Le lien est valable une heure.</p>
+${bouton(data.properties.action_link, 'Choisir mon mot de passe')}
+<p style="margin:0;font-size:13px;color:#44586A">Vous n'avez rien demandé ? Ignorez simplement cet email : votre mot de passe reste inchangé.</p>`,
     ),
   })
   return { ok: true }
