@@ -114,7 +114,8 @@ function Modeles() {
   useEffect(() => {
     supabase.from('themes').select('slug').like('slug', 'tb-%').then(({ data }) => {
       importes.current = new Set((data ?? []).map((t) => String(t.slug).slice(3)))
-      ouvrirSiImporte()
+      // Lien direct ?design=<ID> vers un modèle importé : on va droit à l'éditeur.
+      if (design && importes.current.has(design)) { nav(`/formats/tb-${design}`, { replace: true }); return }
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -170,7 +171,9 @@ function Modeles() {
       const ev = m as { type?: string; name?: string; payload?: { designs?: number[] } }
       // Choix d'un design importé : on continue dans l'éditeur Time To Smile.
       if (ev.type === 'tbw:event' && ev.name === 'selected') {
-        choix.current = (ev.payload?.designs ?? []).map(String)
+        const liste = (ev.payload?.designs ?? []).map(String)
+        const nouveaux = liste.filter((x) => !choix.current.includes(x))
+        choix.current = nouveaux.length ? nouveaux : liste
         ouvrirSiImporte()
         return
       }
