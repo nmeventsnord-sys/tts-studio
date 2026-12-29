@@ -1,0 +1,35 @@
+import { useState } from 'react'
+import { supabase } from '../lib/supabase'
+
+/**
+ * Outil interne : dépôt des modèles TemplatesBooth convertis (fichiers « <ID>__<format>.webp »)
+ * dans le bucket « template », dossier tb/<ID>/. Les fiches thèmes sont créées à part.
+ */
+export default function ImportTb() {
+  const [log, setLog] = useState<string[]>([])
+  const [n, setN] = useState(0)
+
+  async function deposer(files: FileList | null) {
+    if (!files) return
+    const lignes: string[] = []
+    for (const f of Array.from(files)) {
+      const m = f.name.match(/^(\d+)__([\w-]+\.(webp|json))$/)
+      if (!m) { lignes.push(`ignoré ${f.name}`); continue }
+      const { error } = await supabase.storage.from('template').upload(`tb/${m[1]}/${m[2]}`, f, {
+        upsert: true, cacheControl: '31536000', contentType: m[3] === 'webp' ? 'image/webp' : 'application/json',
+      })
+      lignes.push(`${error ? 'ERREUR' : 'ok'} ${f.name}${error ? ' ' + error.message : ''}`)
+    }
+    setN((x) => x + 1)
+    setLog((l) => [...lignes, ...l].slice(0, 400))
+  }
+
+  return (
+    <main style={{ padding: 24, fontFamily: 'system-ui', fontSize: 13 }}>
+      <h1 style={{ fontSize: 16 }}>Import TemplatesBooth</h1>
+      <input id="tb-files" type="file" multiple onChange={(e) => { deposer(e.target.files); e.target.value = '' }} />
+      <p id="tb-lots">Lots déposés : {n}</p>
+      <pre id="tb-log">{log.join('\n')}</pre>
+    </main>
+  )
+}
