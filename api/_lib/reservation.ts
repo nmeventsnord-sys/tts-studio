@@ -13,7 +13,36 @@ const PRESTA = [
   'lien_photos', 'template_statut', 'created_at',
 ].join(',')
 
+/** Adresses de test : entrent sans réservation et voient un dossier de démonstration. */
+const EMAILS_TEST = (process.env.ESPACE_EMAILS_TEST || 'nmevents.nord@gmail.com')
+  .split(',').map((e) => e.trim().toLowerCase()).filter(Boolean)
+export const estTest = (email: string) => EMAILS_TEST.includes(email.trim().toLowerCase())
+
+/** Dossier fictif pour les adresses de test (rien n'est écrit dans Zing). */
+function dossierTest() {
+  const ev = new Date(); ev.setMonth(ev.getMonth() + 5); ev.setDate(ev.getDate() + ((6 - ev.getDay() + 7) % 7))
+  const fr = (d: Date) => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`
+  return {
+    client: { id: 'test', prenom: 'Sophie', nom: 'Martin', full_name: 'Sophie Martin', telephone: '06 00 00 00 00' },
+    quote: {
+      id: 'TEST', contact_id: 'test', numero: 'DEV-TEST', total_ttc: 369, pdf_url: null,
+      lignes: [
+        { designation: 'Photobooth White Box, forfait Confort : 200 tirages, photos numériques illimitées, personnalisation', total_ttc: 329 },
+        { designation: 'Livraison, installation et récupération', total_ttc: 40 },
+      ],
+    },
+    presta: {
+      id: 'test', quote_id: 'TEST', statut: 'confirme', type_evenement: 'Mariage', date_evenement: fr(ev), heure_evenement: '15:00',
+      lieu_evenement: "Château de Flers, Villeneuve-d'Ascq", nb_personnes: 120, type_borne: 'White Box', nb_bornes: 1,
+      mode_livraison: 'livraison', adresse_livraison: "Chemin du Chat Botté, 59650 Villeneuve-d'Ascq", date_livraison: fr(ev), heure_livraison: '',
+      adresse_recuperation: '', date_recuperation: '', heure_recuperation: '', acompte: 60, montant_recu: 60, paiement_statut: 'acompte',
+      lien_photos: null, template_statut: 'en_attente', created_at: new Date().toISOString(),
+    } as Record<string, unknown>,
+  }
+}
+
 export async function findDossier(email: string) {
+  if (estTest(email)) return dossierTest()
   const admin = supabaseAdmin()
   const pattern = email.trim().toLowerCase().replace(/[\\%_]/g, (c) => `\\${c}`)
   const { data: clients, error: e1 } = await admin

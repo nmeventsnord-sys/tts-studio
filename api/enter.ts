@@ -1,6 +1,6 @@
 import { currentUser, handler, HttpError, isEmail, supabaseAdmin } from './_lib/http.js'
 import { bouton, esc, layout, sendMail } from './_lib/brevo.js'
-import { findDossier, profil } from './_lib/reservation.js'
+import { estTest, findDossier, profil } from './_lib/reservation.js'
 
 /**
  * Espace client : « Connectez-vous ou créez votre espace en un clic ».
@@ -23,7 +23,8 @@ export default handler(async (req) => {
   if (b.action === 'profil') {
     const user = await currentUser(req)
     if (!user?.email) throw new HttpError(401, 'Connexion requise.')
-    const r = await findReservation(user.email)
+    // Les adresses de test gardent leur profil (compte admin Zing) : pas de recopie du dossier fictif.
+    const r = estTest(user.email) ? null : await findReservation(user.email)
     if (r) await admin.auth.admin.updateUserById(user.id, { user_metadata: { ...user.user_metadata, ...r } })
     return { ok: true }
   }
