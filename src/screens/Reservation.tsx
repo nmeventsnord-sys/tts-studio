@@ -42,7 +42,7 @@ function Contenu({ d }: { d: Dossier }) {
         <dl className="es-dl">
           <div><dt>Événement</dt><dd>{[r.evenement.type, r.evenement.date].filter(Boolean).join(' · ') || '—'}{r.evenement.heure ? ` à ${r.evenement.heure}` : ''}</dd></div>
           <div><dt>Lieu</dt><dd>{r.evenement.lieu || 'À préciser'}</dd></div>
-          <div><dt>Mode</dt><dd>{livraison ? 'Livraison et installation' : r.livraison.mode === 'retrait' ? 'Retrait à Villeneuve-d\'Ascq' : 'À préciser'}</dd></div>
+          <div><dt>Mode</dt><dd>{livraison ? 'Livraison et installation' : r.livraison.mode === 'retrait' ? 'Retrait au 5 rue du Colibri, Villeneuve-d\'Ascq' : 'À préciser'}</dd></div>
           {r.evenement.personnes ? <div><dt>Invités</dt><dd>{r.evenement.personnes}</dd></div> : null}
         </dl>
         {r.prestations.length > 0 && (
@@ -75,7 +75,7 @@ function Contenu({ d }: { d: Dossier }) {
 
 const CRENEAUX = ['9 h – 11 h', '11 h – 13 h', '13 h – 15 h', '15 h – 17 h']
 /** Adresse de retrait des bornes. */
-const RETRAIT = "Time To Smile, Villeneuve-d'Ascq"
+const RETRAIT = "Time To Smile, 5 rue du Colibri, 59650 Villeneuve-d'Ascq"
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 const ouvre = (d: Date) => d.getDay() >= 1 && d.getDay() <= 5
@@ -141,7 +141,7 @@ function SouhaitsLivraison({ livraison, adresse, dateEv, initial }: { livraison:
       <p className="es-sous">Choisissez un jour et un créneau de 2 heures, du lundi au vendredi. L'équipe vérifie le planning et vous confirme le créneau par email.</p>
       <p className="es-mode">
         {livraison
-          ? <>Vous avez choisi la <b>livraison et installation</b> dans votre commande. Si vous préférez un retrait à Villeneuve-d'Ascq, </>
+          ? <>Vous avez choisi la <b>livraison et installation</b> dans votre commande. Si vous préférez un retrait au 5 rue du Colibri à Villeneuve-d'Ascq, </>
           : <>Vous avez choisi le <b>retrait</b> dans votre commande. Si vous préférez une livraison avec installation, </>}
         <button type="button" className="cx-lien" onClick={() => signaler(livraison ? 'Passer en retrait' : 'Passer en livraison', livraison ? 'Le client préfère un retrait plutôt que la livraison.' : 'Le client préfère une livraison plutôt que le retrait.', "C'est noté : l'équipe vous recontacte pour modifier votre commande.")}>merci de nous le faire savoir ici</button>.
       </p>
@@ -154,7 +154,7 @@ function SouhaitsLivraison({ livraison, adresse, dateEv, initial }: { livraison:
             ? <label className="cx-champ"><span>Adresse exacte de livraison · <em>obligatoire</em></span>
                 <input value={f.adresse ?? ''} onChange={set('adresse')} required autoComplete="street-address" placeholder="À renseigner impérativement : numéro, rue, code postal, ville" />
               </label>
-            : <div className="es-adresse"><b>{RETRAIT}</b><small>L'adresse exacte et les consignes vous sont confirmées avec le créneau.</small></div>}
+            : <div className="es-adresse"><b>{RETRAIT}</b><small>Le créneau vous est confirmé par email.</small></div>}
           <div className="es-form" style={{ marginTop: 14 }}>
             <label className="cx-champ"><span>{livraison ? 'Contact sur place, si différent de vous' : 'Personne qui vient chercher la borne, si différente de vous'} · facultatif</span>
               <input value={f.contact_nom ?? ''} onChange={set('contact_nom')} placeholder="Nom" autoComplete="off" />
