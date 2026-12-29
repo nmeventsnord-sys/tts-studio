@@ -105,15 +105,28 @@ function Modeles() {
   useEffect(() => { chargerDossier().then(setD, () => setD(null)) }, [])
 
   // Modèles TemplatesBooth déjà importés dans notre éditeur (thèmes « tb-<ID du design> »).
-  const importes = useRef<Set<string> | null>(null)
-  const choix = useRef<string[]>([])
+  // ID du design → formats importés, dans l'ordre des formats d'impression de TemplatesBooth
+  // (2×6, 4×6, 5×5 non importé, 6×4) : l'index de « row » du widget désigne le format choisi.
+  const importes = useRef<Map<string, (string | null)[]> | null>(null)
+  const choix = useRef<{ ids: string[]; rows: number[] }>({ ids: [], rows: [] })
+  const vus = useRef<number[]>([])
   const ouvrirSiImporte = () => {
-    const id = importes.current && choix.current.find((x) => importes.current!.has(x))
-    if (id) nav(`/formats/tb-${id}`)
+    const m = importes.current
+    if (!m) return
+    const i = choix.current.ids.findIndex((x) => m.has(x))
+    if (i < 0) return
+    const id = choix.current.ids[i]
+    const row = choix.current.rows.find((r) => String(Math.floor(r / 1000)) === id)
+    const cle = row !== undefined ? m.get(id)![row % 1000] : null
+    nav(cle ? `/editeur?theme=tb-${id}&format=${cle}` : `/formats/tb-${id}`)
   }
   useEffect(() => {
-    supabase.from('themes').select('slug').like('slug', 'tb-%').then(({ data }) => {
-      importes.current = new Set((data ?? []).map((t) => String(t.slug).slice(3)))
+    supabase.from('themes').select('slug,fmts').like('slug', 'tb-%').then(({ data }) => {
+      importes.current = new Map((data ?? []).map((t) => {
+        const cles = Object.keys((t.fmts ?? {}) as Record<string, unknown>).sort()
+        const de = (k: string) => cles.filter((c) => c.startsWith(k))
+        return [String(t.slug).slice(3), [...de('tb26'), ...de('tb46'), null, ...de('tb64')]]
+      }))
       // Lien direct ?design=<ID> vers un modèle importé : on va droit à l'éditeur.
       if (design && importes.current.has(design)) { nav(`/formats/tb-${design}`, { replace: true }); return }
     })
@@ -168,12 +181,14 @@ function Modeles() {
           },
         }, TB_ORIGIN)
       }
-      const ev = m as { type?: string; name?: string; payload?: { designs?: number[] } }
+      const ev = m as { type?: string; name?: string; payload?: { designs?: number[]; rows?: number[] } }
       // Choix d'un design importé : on continue dans l'éditeur Time To Smile.
       if (ev.type === 'tbw:event' && ev.name === 'selected') {
-        const liste = (ev.payload?.designs ?? []).map(String)
-        const nouveaux = liste.filter((x) => !choix.current.includes(x))
-        choix.current = nouveaux.length ? nouveaux : liste
+        const rows = ev.payload?.rows ?? []
+        const nouveaux = rows.filter((r) => !vus.current.includes(r))
+        vus.current = rows
+        const garde = nouveaux.length ? nouveaux : rows
+        choix.current = { ids: [...new Set(garde.map((r) => String(Math.floor(r / 1000))))], rows: garde }
         ouvrirSiImporte()
         return
       }
