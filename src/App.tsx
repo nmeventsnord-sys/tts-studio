@@ -3,8 +3,7 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { useSession } from './lib/session'
 import Auth from './screens/Auth'
 import ResetPassword from './screens/ResetPassword'
-import Parcours from './screens/Parcours'
-import Galerie from './screens/Galerie'
+import Studio from './screens/Studio'
 import Formats from './screens/Formats'
 import Projets from './screens/Projets'
 import Envoye from './screens/Envoye'
@@ -33,8 +32,8 @@ export default function App() {
       <Route path="/reinitialiser" element={<ResetPassword />} />
       <Route path="/" element={guard(<Espace />)} />
       <Route path="/reservation" element={guard(<Reservation />)} />
-      <Route path="/studio" element={guard(<Parcours />)} />
-      <Route path="/themes" element={guard(<Galerie />)} />
+      <Route path="/studio" element={guard(<Studio />)} />
+      <Route path="/themes" element={<Navigate to="/studio" replace />} />
       <Route path="/formats/:themeId" element={guard(<Formats />)} />
       <Route path="/editeur" element={guard(<Suspense fallback={<div className="spinner" />}><Editor /></Suspense>)} />
       <Route path="/projets" element={guard(<Projets />)} />

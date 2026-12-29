@@ -412,7 +412,7 @@ export default function Editor() {
   const back = () => nav(libre ? '/formats/libre' : `/formats/${theme?.slug ?? themeKey}`)
 
   if (!libre && theme === null) {
-    return <div className="wrap"><div className="soon">Ce thème ou ce format n'existe plus. <button className="linkbtn" onClick={() => nav('/themes')}>Voir les thèmes</button></div></div>
+    return <div className="wrap"><div className="soon">Ce thème ou ce format n'existe plus. <button className="linkbtn" onClick={() => nav('/studio')}>Voir les thèmes</button></div></div>
   }
 
   return (

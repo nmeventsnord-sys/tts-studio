@@ -44,7 +44,7 @@ export default function Projets() {
         {list && list.length === 0 && (
           <div className="soon">
             Aucun projet pour l'instant. Dans l'éditeur, clique sur <b>💾 Sauvegarder</b> pour retrouver ton design ici.
-            <p style={{ marginTop: 14 }}><button className="btn" style={{ width: 'auto', padding: '0 20px' }} onClick={() => nav('/themes')}>Voir les thèmes →</button></p>
+            <p style={{ marginTop: 14 }}><button className="btn" style={{ width: 'auto', padding: '0 20px' }} onClick={() => nav('/studio')}>Voir les thèmes →</button></p>
           </div>
         )}
         <div className="grid">

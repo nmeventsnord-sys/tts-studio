@@ -28,7 +28,7 @@ export default function Formats() {
   if (!libre && theme === null) {
     return (
       <section>
-        <Hero title="Thème introuvable" right={<button className="back" onClick={() => nav('/themes')}>← Autre thème</button>} />
+        <Hero title="Thème introuvable" right={<button className="back" onClick={() => nav('/studio')}>← Autre thème</button>} />
         <div className="wrap"><div className="soon">Ce thème n'existe plus ou n'est plus disponible.</div></div>
       </section>
     )
@@ -41,7 +41,7 @@ export default function Formats() {
       <Hero
         title={libre ? 'Création libre — choisis ton format' : theme ? `${theme.name} — choisis ton format` : 'Choisis ton format'}
         sub="Selon ce que ta borne imprimera. Tu pourras revenir ici sans perdre ton travail."
-        right={<button className="back" onClick={() => nav(libre ? '/' : '/themes')}>{libre ? '← Retour au choix du parcours' : '← Autre thème'}</button>}
+        right={<button className="back" onClick={() => nav(libre ? '/studio?p=libre' : '/studio')}>{libre ? '← Autre format' : '← Autre modèle'}</button>}
       />
       {!libre && (
         <div className="toolbar">
