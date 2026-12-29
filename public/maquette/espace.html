@@ -7,95 +7,201 @@
 <title>Maquette · Votre espace · Time To Smile</title>
 <style>
 @font-face{font-family:"Montserrat TTS";src:url("/brand/montserrat-latin-wght-normal.woff2") format("woff2");font-weight:400 800;font-display:swap}
-:root{--navy:#042231;--jaune:#F4C040;--ivoire:#FFFDF7;--blanc:#fff;--gris:#E6E2D6;--sable:#F3F0E7;--sec:#44586A;--ocre:#7D5E00;--pale:#FCEFC7;--vert:#1E7A4A;--vert-fond:#E7F4EC}
+:root{--navy:#042231;--navy-700:#163848;--jaune:#F4C040;--ivoire:#FFFDF7;--blanc:#fff;--gris:#E6E2D6;--sable:#F3F0E7;--sec:#44586A;--ocre:#7D5E00;--pale:#FCEFC7;--vert:#1E7A4A;--vert-fond:#E7F4EC}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--ivoire);color:var(--navy);font-family:"Montserrat TTS",Montserrat,ui-sans-serif,system-ui,sans-serif;font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit}
 a{color:inherit}
-.bandeau{background:var(--pale);font-size:11px;text-align:center;padding:6px 12px}
-.bandeau button{background:none;border:none;font-size:11px;font-weight:600;text-decoration:underline;cursor:pointer;margin-left:8px}
+.bandeau{background:var(--sable);font-size:11px;text-align:center;padding:7px 12px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;align-items:center}
+.bandeau button{background:var(--blanc);border:1px solid var(--gris);border-radius:99px;padding:3px 10px;font-size:11px;cursor:pointer}
+.bandeau button[aria-pressed=true]{background:var(--navy);color:var(--ivoire);border-color:var(--navy)}
 .top{border-bottom:1px solid var(--gris)}
-.top-in{max-width:960px;margin:0 auto;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.top-in{max-width:980px;margin:0 auto;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px}
 .marque{font-weight:700;font-size:16px;letter-spacing:-.02em}
 .marque i{display:inline-block;width:6px;height:6px;border-radius:9px;background:var(--jaune);margin-left:3px}
 .qui{font-size:12px;color:var(--sec);display:flex;gap:14px;align-items:center}
 .qui button{background:none;border:none;font-size:12px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;color:var(--navy)}
-.wrap{max-width:960px;margin:0 auto;padding:32px 20px 64px}
+.wrap{max-width:980px;margin:0 auto;padding:28px 20px 64px;display:flex;flex-direction:column;gap:16px}
+
+/* En-tête : bienvenue + événement + compte à rebours */
+.tete{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:stretch}
+@media(max-width:700px){.tete{grid-template-columns:1fr}}
 .sur{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ocre)}
-h1{font-size:22px;line-height:1.2;font-weight:700;letter-spacing:-.02em;margin:6px 0 4px}
-.sous{font-size:13px;color:var(--sec)}
-.ev{display:inline-flex;gap:14px;flex-wrap:wrap;margin-top:14px;padding:9px 14px;border:1px solid var(--gris);border-radius:12px;background:var(--blanc);font-size:12px}
-.ev b{font-weight:600}
-.trio{margin-top:22px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+h1{font-size:24px;line-height:1.15;font-weight:700;letter-spacing:-.02em;margin:6px 0 6px}
+.ev{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:13px;color:var(--sec)}
+.ev b{color:var(--navy);font-weight:600}
+.jours{background:var(--navy);color:var(--ivoire);border-radius:14px;padding:14px 20px;display:flex;flex-direction:column;justify-content:center;min-width:180px}
+.jours strong{font-size:30px;line-height:1;font-weight:700;letter-spacing:-.02em;color:var(--jaune)}
+.jours span{font-size:12px;color:#B9C1C3;margin-top:4px}
+
+/* Frise */
+.frise{background:var(--blanc);border:1px solid var(--gris);border-radius:14px;padding:16px 18px}
+.frise ol{list-style:none;display:grid;grid-template-columns:repeat(5,1fr);position:relative}
+.frise ol::before{content:"";position:absolute;left:10%;right:10%;top:11px;height:2px;background:var(--gris)}
+.frise .barre{position:absolute;left:10%;top:11px;height:2px;background:var(--navy);transition:width .4s cubic-bezier(.22,1,.36,1)}
+.frise li{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:11px;color:var(--sec)}
+.frise li i{width:24px;height:24px;border-radius:99px;background:var(--blanc);border:2px solid var(--gris);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;font-weight:700;color:var(--sec);z-index:1}
+.frise li.fait i{background:var(--navy);border-color:var(--navy);color:var(--ivoire)}
+.frise li.encours i{background:var(--jaune);border-color:var(--jaune);color:var(--navy)}
+.frise li.fait,.frise li.encours{color:var(--navy);font-weight:600}
+.frise li small{font-size:10px;font-weight:400;color:var(--sec)}
+
+/* Prochaine étape */
+.next{background:var(--pale);border-radius:14px;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.next p{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ocre)}
+.next h2{font-size:16px;font-weight:700;letter-spacing:-.01em;margin-top:2px}
+.next span{font-size:12px;color:var(--sec)}
+
+/* Trois blocs */
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 @media(max-width:760px){.trio{grid-template-columns:1fr}}
 .carte{display:flex;flex-direction:column;gap:8px;border:1px solid var(--gris);border-radius:14px;background:var(--blanc);padding:18px;transition:border-color .2s,transform .2s}
 .carte:hover{border-color:var(--navy);transform:translateY(-2px)}
+.carte .h{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .carte h2{font-size:16px;font-weight:700;letter-spacing:-.01em}
 .carte p{font-size:12px;color:var(--sec);flex:1}
 .num{font-size:11px;font-weight:700;color:var(--sec)}
-.pa{align-self:flex-start;font-size:11px;font-weight:600;border-radius:99px;padding:3px 9px;background:var(--sable)}
+.pa{font-size:11px;font-weight:600;border-radius:99px;padding:3px 9px;background:var(--sable);white-space:nowrap}
 .pa.att{background:var(--pale)}.pa.ok{background:var(--vert-fond);color:var(--vert)}
-.carte.p{background:var(--navy);color:var(--ivoire);border-color:var(--navy)}
-.carte.p p{color:#B9C1C3}.carte.p .num{color:var(--jaune)}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;margin-top:6px;padding:0 16px;border:none;border-radius:12px;background:var(--jaune);color:var(--navy);font-size:13px;font-weight:600;cursor:pointer;text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;margin-top:6px;padding:0 16px;border:none;border-radius:12px;background:var(--jaune);color:var(--navy);font-size:13px;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{background:#F7CD5F}
 .btn.c{background:transparent;border:1.5px solid var(--navy)}
 .btn.c:hover{background:var(--navy);color:var(--ivoire)}
 .btn.off{background:var(--sable);color:var(--sec);cursor:default}
-.pied{margin-top:24px;text-align:center;font-size:12px;color:var(--sec)}
-.pied a{font-weight:600;color:var(--navy);text-decoration:none}
+.mini{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+.mini span{font-size:11px;color:var(--sec);background:var(--sable);border-radius:8px;padding:3px 8px}
+
+/* Bas : paiement + contact */
+.bas{display:grid;grid-template-columns:1.4fr 1fr;gap:14px}
+@media(max-width:760px){.bas{grid-template-columns:1fr}}
+.bloc{background:var(--blanc);border:1px solid var(--gris);border-radius:14px;padding:16px 18px}
+.bloc h3{font-size:14px;font-weight:700;margin-bottom:8px}
+.lig{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid var(--gris)}
+.lig:last-of-type{border-bottom:none}
+.lig b{font-weight:600}
+.lig.total{font-weight:700}
+.jauge{height:6px;background:var(--sable);border-radius:99px;margin:10px 0 4px;overflow:hidden}
+.jauge i{display:block;height:100%;background:var(--vert);border-radius:99px}
+.note{font-size:11px;color:var(--sec)}
+.contact a{display:block;font-weight:600;text-decoration:none;font-size:13px;margin-top:6px}
+.contact p{font-size:12px;color:var(--sec)}
 :focus-visible{outline:3px solid var(--jaune);outline-offset:2px;border-radius:6px}
 </style>
 </head>
 <body>
-<div class="bandeau">Maquette : la page qui s'affiche juste après la validation de l'espace (exemple de cliente).<button type="button" id="bascule">Voir : template envoyé + photos disponibles</button></div>
+<div class="bandeau">Maquette · état de la réservation :
+  <button type="button" data-e="0" aria-pressed="true">Juste réservé</button>
+  <button type="button" data-e="1" aria-pressed="false">Template envoyé</button>
+  <button type="button" data-e="2" aria-pressed="false">Après l'événement</button>
+</div>
 <header class="top"><div class="top-in">
   <span class="marque">Time To Smile<i></i></span>
   <span class="qui"><span>sophie.martin@gmail.com</span><button type="button">Se déconnecter</button></span>
 </div></header>
 
 <main class="wrap">
-  <p class="sur">Votre espace</p>
-  <h1>Bienvenue Sophie</h1>
-  <p class="sous">Tout ce qu'il faut pour votre événement, au même endroit.</p>
-  <div class="ev"><b>Mariage</b><span>Samedi 14 juin 2027</span><span>Château de Flers, Villeneuve-d'Ascq</span></div>
+  <section class="tete">
+    <div>
+      <p class="sur">Votre espace</p>
+      <h1 id="titre">Bienvenue Sophie</h1>
+      <div class="ev"><b>Mariage</b><span>Samedi 14 juin 2027</span><span>Château de Flers, Villeneuve-d'Ascq</span><span>Réservation DEV-2026-2281</span></div>
+    </div>
+    <div class="jours" id="jours"><strong id="jn">J-167</strong><span id="jt">avant votre mariage</span></div>
+  </section>
 
-  <div class="trio">
-    <article class="carte p">
-      <span class="num">1</span>
-      <span class="pa att" id="pa1">À faire</span>
+  <section class="frise" aria-label="Avancement de votre réservation">
+    <ol id="frise">
+      <span class="barre" id="barre"></span>
+      <li><i>✓</i>Réservé<small>29 déc.</small></li>
+      <li><i>2</i>Template<small>avant le 7 juin</small></li>
+      <li><i>3</i>Livraison<small>14 juin</small></li>
+      <li><i>4</i>Événement<small>14 juin</small></li>
+      <li><i>5</i>Photos<small>dès le 15 juin</small></li>
+    </ol>
+  </section>
+
+  <section class="next" id="next"></section>
+
+  <section class="trio">
+    <article class="carte">
+      <div class="h"><span class="num">1 · Studio</span><span class="pa att" id="pa1">À faire</span></div>
       <h2>Créer votre template</h2>
-      <p>Personnalisez le design de vos photos : un modèle prêt à adapter, votre propre création ou votre lien Canva.</p>
-      <a class="btn" href="/maquette/studio.html">Ouvrir le Studio</a>
+      <p id="p1">Le design imprimé sous vos photos : un modèle prêt à adapter, votre propre création ou votre lien Canva.</p>
+      <div class="mini"><span>149 modèles</span><span>Prénoms et date déjà placés</span></div>
+      <a class="btn" id="b1" href="/maquette/studio.html">Ouvrir le Studio</a>
     </article>
     <article class="carte">
-      <span class="num">2</span>
-      <span class="pa">DEV-2026-2281</span>
+      <div class="h"><span class="num">2 · Réservation</span><span class="pa" id="pa2">Souhaits à préciser</span></div>
       <h2>Gérer votre réservation</h2>
       <p>Récapitulatif, souhaits de livraison et demandes de modification de votre commande.</p>
+      <div class="mini"><span>Livraison et installation</span><span>White Box · 100 tirages</span></div>
       <button class="btn c" type="button">Voir ma réservation</button>
     </article>
     <article class="carte">
-      <span class="num">3</span>
-      <span class="pa" id="pa3">Après l'événement</span>
+      <div class="h"><span class="num">3 · Photos</span><span class="pa" id="pa3">Après l'événement</span></div>
       <h2>Retrouver vos photos</h2>
-      <p id="p3">Vos photos arrivent ici après votre événement. Vous recevrez un email dès qu'elles sont prêtes.</p>
-      <span class="btn off" id="b3">Disponible après le 14 juin 2027</span>
+      <p id="p3">Elles arrivent ici après votre événement. Vous recevrez un email dès qu'elles sont prêtes.</p>
+      <div class="mini"><span>Numériques illimitées</span><span>À partager avec vos invités</span></div>
+      <span class="btn off" id="b3">Disponible après le 14 juin</span>
     </article>
-  </div>
+  </section>
 
-  <p class="pied">Une question ? <a href="tel:+33374471236">03 74 47 12 36</a> · <a href="mailto:contact@timetosmile.fr">contact@timetosmile.fr</a></p>
+  <section class="bas">
+    <div class="bloc">
+      <h3>Paiement</h3>
+      <div class="lig total"><span>Total TTC</span><b>369 €</b></div>
+      <div class="lig"><span>Acompte réglé</span><b id="regle">60 €</b></div>
+      <div class="lig"><span>Reste à régler</span><b id="reste">309 €, le jour de l'événement</b></div>
+      <div class="jauge"><i id="jauge" style="width:16%"></i></div>
+      <p class="note">Paiement du solde par carte, virement ou espèces le jour J.</p>
+    </div>
+    <div class="bloc contact">
+      <h3>Une question ?</h3>
+      <p>L'équipe vous répond du lundi au samedi.</p>
+      <a href="tel:+33374471236">03 74 47 12 36</a>
+      <a href="mailto:contact@timetosmile.fr">contact@timetosmile.fr</a>
+    </div>
+  </section>
 </main>
+
 <script>
-let apres = false
-document.getElementById('bascule').onclick = (e) => {
-  apres = !apres
-  const $ = (i) => document.getElementById(i)
-  $('pa1').className = 'pa ' + (apres ? 'ok' : 'att'); $('pa1').textContent = apres ? 'Template reçu' : 'À faire'
-  $('pa3').className = 'pa ' + (apres ? 'ok' : ''); $('pa3').textContent = apres ? 'Disponibles' : "Après l'événement"
-  $('p3').textContent = apres ? 'Toutes les photos de votre événement, à télécharger et partager avec vos invités.' : "Vos photos arrivent ici après votre événement. Vous recevrez un email dès qu'elles sont prêtes."
-  $('b3').className = 'btn ' + (apres ? 'c' : 'off'); $('b3').textContent = apres ? 'Voir mes photos' : 'Disponible après le 14 juin 2027'
-  e.target.textContent = apres ? 'Voir : avant l’événement' : 'Voir : template envoyé + photos disponibles'
+const $ = (i) => document.getElementById(i)
+const ETATS = [
+  { etape: 1, titre: 'Bienvenue Sophie', jn: 'J-167', jt: 'avant votre mariage',
+    next: ['Prochaine étape', 'Créez votre template', 'À envoyer au plus tard le 7 juin 2027, une semaine avant le mariage.', 'Commencer', '/maquette/studio.html'],
+    pa1: ['att', 'À faire'], p1: 'Le design imprimé sous vos photos : un modèle prêt à adapter, votre propre création ou votre lien Canva.', b1: ['', 'Ouvrir le Studio'],
+    pa2: ['', 'Souhaits à préciser'], pa3: ['', "Après l'événement"], p3: "Elles arrivent ici après votre événement. Vous recevrez un email dès qu'elles sont prêtes.", b3: ['off', 'Disponible après le 14 juin'],
+    regle: '60 €', reste: "309 €, le jour de l'événement", jauge: 16 },
+  { etape: 2, titre: 'Bonjour Sophie', jn: 'J-12', jt: 'avant votre mariage',
+    next: ['Prochaine étape', 'Précisez vos souhaits de livraison', "Adresse exacte, créneau, accès : l'équipe confirme le passage avec vous.", 'Indiquer mes souhaits', '#'],
+    pa1: ['ok', 'Template reçu'], p1: "Votre template « Boho Sage » est bien arrivé. Vous pouvez encore le modifier jusqu'au 7 juin.", b1: ['c', 'Voir ou modifier'],
+    pa2: ['att', 'Souhaits à préciser'], pa3: ['', "Après l'événement"], p3: "Elles arrivent ici après votre événement. Vous recevrez un email dès qu'elles sont prêtes.", b3: ['off', 'Disponible après le 14 juin'],
+    regle: '60 €', reste: "309 €, le jour de l'événement", jauge: 16 },
+  { etape: 5, titre: 'Merci Sophie', jn: '312', jt: 'photos prises pendant votre mariage',
+    next: ['Vos photos sont prêtes', 'Retrouvez et partagez vos souvenirs', 'Téléchargez toutes les photos en une fois ou partagez le lien avec vos invités.', 'Voir mes photos', '#'],
+    pa1: ['ok', 'Template reçu'], p1: 'Votre template « Boho Sage » a été imprimé sur toutes vos photos.', b1: ['c', 'Revoir mon template'],
+    pa2: ['ok', 'Soldée'], pa3: ['ok', 'Disponibles'], p3: 'Toutes les photos de votre événement, à télécharger et partager avec vos invités.', b3: ['c', 'Voir mes photos'],
+    regle: '369 €', reste: '0 €, tout est réglé', jauge: 100 },
+]
+function afficher(n) {
+  const e = ETATS[n]
+  document.querySelectorAll('.bandeau button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.e === n)))
+  $('titre').textContent = e.titre; $('jn').textContent = e.jn; $('jt').textContent = e.jt
+  $('next').innerHTML = `<div><p>${e.next[0]}</p><h2>${e.next[1]}</h2><span>${e.next[2]}</span></div><a class="btn" href="${e.next[4]}">${e.next[3]}</a>`
+  const set = (id, [c, t]) => { $(id).className = 'pa ' + c; $(id).textContent = t }
+  set('pa1', e.pa1); set('pa2', e.pa2); set('pa3', e.pa3)
+  $('p1').textContent = e.p1; $('p3').textContent = e.p3
+  $('b1').className = 'btn ' + e.b1[0]; $('b1').textContent = e.b1[1]
+  $('b3').className = 'btn ' + e.b3[0]; $('b3').textContent = e.b3[1]
+  $('regle').textContent = e.regle; $('reste').textContent = e.reste; $('jauge').style.width = e.jauge + '%'
+  document.querySelectorAll('#frise li').forEach((li, i) => {
+    li.className = i < e.etape ? 'fait' : i === e.etape ? 'encours' : ''
+    li.querySelector('i').textContent = i < e.etape ? '✓' : String(i + 1)
+  })
+  $('barre').style.width = (Math.min(e.etape, 4) / 4 * 80) + '%'
 }
+document.querySelectorAll('.bandeau button').forEach((b) => b.onclick = () => afficher(+b.dataset.e))
+afficher(0)
 </script>
 </body>
 </html>
