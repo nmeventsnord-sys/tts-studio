@@ -6,6 +6,7 @@ import { api } from '../lib/api'
 import { useSession } from '../lib/session'
 import { chargerDossier, type Dossier } from '../lib/espace'
 import { parseDate } from '../lib/dates'
+import { supabase } from '../lib/supabase'
 import '../styles/connexion.css'
 
 type Parcours = 'modele' | 'libre' | 'canva'
@@ -100,7 +101,17 @@ function Modeles() {
   const [pret, setPret] = useState(false)
   const [envoye, setEnvoye] = useState(() => new URLSearchParams(window.location.search).has('envoye'))
   const frame = useRef<HTMLIFrameElement>(null)
+  const nav = useNavigate()
   useEffect(() => { chargerDossier().then(setD, () => setD(null)) }, [])
+
+  // Modèles TemplatesBooth déjà importés dans notre éditeur (thèmes « tb-<ID du design> »).
+  const importes = useRef<Set<string>>(new Set())
+  useEffect(() => {
+    supabase.from('themes').select('slug').like('slug', 'tb-%').then(({ data }) => {
+      importes.current = new Set((data ?? []).map((t) => String(t.slug).slice(3)))
+    })
+  }, [])
+  const design = new URLSearchParams(window.location.search).get('design')
 
   const r = d?.reservation
   const dateEv = parseDate(r?.evenement.date ?? identity?.evenement?.date)
@@ -125,9 +136,10 @@ function Modeles() {
     if (r?.numero) p.set('tbw_ref', r.numero)
     if (dateEv) p.set('tbw_date', iso(dateEv))
     if (regle) p.set('tbw_only', regle)
+    if (design && /^\d+$/.test(design)) p.set('tbw_designs', design)
     p.set('tbw_return', `${window.location.origin}/studio?envoye=1`)
     return `${TB_ORIGIN}/w/${TB_WIDGET}/embed/?${p}`
-  }, [r?.numero, dateEv?.getTime(), regle])
+  }, [r?.numero, dateEv?.getTime(), regle, design])
 
   useEffect(() => {
     const onMsg = (e: MessageEvent) => {
@@ -148,12 +160,17 @@ function Modeles() {
           },
         }, TB_ORIGIN)
       }
-      const ev = m as { type?: string; name?: string }
+      const ev = m as { type?: string; name?: string; payload?: { designs?: number[] } }
+      // Choix d'un design importé : on continue dans l'éditeur Time To Smile.
+      if (ev.type === 'tbw:event' && ev.name === 'selected') {
+        const id = ev.payload?.designs?.map(String).find((x) => importes.current.has(x))
+        if (id) { nav(`/formats/tb-${id}`); return }
+      }
       if (ev.type === 'tbw:event' && (ev.name === 'submitted' || ev.name === 'edited')) setEnvoye(true)
     }
     window.addEventListener('message', onMsg)
     return () => window.removeEventListener('message', onMsg)
-  }, [r?.nom, r?.numero, r?.quote_id, identity?.email, identity?.prenom, identity?.nom, dateEv?.getTime()])
+  }, [r?.nom, r?.numero, r?.quote_id, identity?.email, identity?.prenom, identity?.nom, dateEv?.getTime(), nav])
 
   // On attend le dossier pour que l'envoi soit bien rattaché à la réservation.
   if (!d && identity?.kind === 'user') return <p className="st-compte">Chargement des modèles…</p>
