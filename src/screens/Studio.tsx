@@ -105,11 +105,18 @@ function Modeles() {
   useEffect(() => { chargerDossier().then(setD, () => setD(null)) }, [])
 
   // Modèles TemplatesBooth déjà importés dans notre éditeur (thèmes « tb-<ID du design> »).
-  const importes = useRef<Set<string>>(new Set())
+  const importes = useRef<Set<string> | null>(null)
+  const choix = useRef<string[]>([])
+  const ouvrirSiImporte = () => {
+    const id = importes.current && choix.current.find((x) => importes.current!.has(x))
+    if (id) nav(`/formats/tb-${id}`)
+  }
   useEffect(() => {
     supabase.from('themes').select('slug').like('slug', 'tb-%').then(({ data }) => {
       importes.current = new Set((data ?? []).map((t) => String(t.slug).slice(3)))
+      ouvrirSiImporte()
     })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   const design = new URLSearchParams(window.location.search).get('design')
 
@@ -163,8 +170,9 @@ function Modeles() {
       const ev = m as { type?: string; name?: string; payload?: { designs?: number[] } }
       // Choix d'un design importé : on continue dans l'éditeur Time To Smile.
       if (ev.type === 'tbw:event' && ev.name === 'selected') {
-        const id = ev.payload?.designs?.map(String).find((x) => importes.current.has(x))
-        if (id) { nav(`/formats/tb-${id}`); return }
+        choix.current = (ev.payload?.designs ?? []).map(String)
+        ouvrirSiImporte()
+        return
       }
       if (ev.type === 'tbw:event' && (ev.name === 'submitted' || ev.name === 'edited')) setEnvoye(true)
     }
