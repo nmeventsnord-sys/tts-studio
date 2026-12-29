@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useSession } from '../lib/session'
-import { supabase } from '../lib/supabase'
 import { EspaceTop } from '../components/EspaceTop'
 import { chargerDossier, TEL, TEL_LIEN, type Dossier } from '../lib/espace'
 import { ajouterJours, dateCourte, dateLongue, jourMois, joursAvant, parseDate } from '../lib/dates'
@@ -18,11 +17,9 @@ export default function Espace() {
   const { identity } = useSession()
   const nav = useNavigate()
   const [d, setD] = useState<Dossier | null>(null)
-  const [nbModeles, setNbModeles] = useState<number | null>(null)
 
   useEffect(() => {
     chargerDossier().then(setD, () => setD(null))
-    supabase.from('themes').select('id', { count: 'exact', head: true }).eq('active', true).then(({ count }) => setNbModeles(count ?? null))
   }, [])
 
   const r = d?.reservation
@@ -34,7 +31,8 @@ export default function Espace() {
   const dateLiv = parseDate(r?.livraison.date) ?? dateEv
   const livraison = r?.livraison.mode === 'livraison'
 
-  const templateRecu = !!r?.template_statut && r.template_statut !== 'en_attente'
+  const tpl = r?.template
+  const templateRecu = !!tpl?.recu
   const photos = r?.lien_photos ?? null
   const souhaits = !!d?.souhaits
 
@@ -94,7 +92,9 @@ export default function Espace() {
             <p>{templateRecu
               ? `Votre template est bien arrivé.${limite && !passe ? ` Vous pouvez encore le modifier jusqu'au ${jourMois(limite)}.` : ''}`
               : 'Le design imprimé sous vos photos : un modèle prêt à adapter, votre propre création ou votre lien Canva.'}</p>
-            <div className="es-mini"><span>{nbModeles ? `${nbModeles} modèles` : 'Plus de 140 modèles'}</span><span>Prénoms et date déjà placés</span></div>
+            {templateRecu && tpl?.apercu
+              ? <img className="es-apercu" src={tpl.apercu} alt={`Votre template ${tpl.titre}`} />
+              : <div className="es-mini"><span>Plus de 900 modèles</span><span>Vos textes, vos polices</span></div>}
             <button type="button" className={`cx-btn${templateRecu ? ' cx-btn-contour' : ''}`} onClick={() => nav('/studio')}>
               {templateRecu ? 'Voir ou modifier' : 'Ouvrir le Studio'}
             </button>

@@ -1,0 +1,151 @@
+import { createHmac, timingSafeEqual } from 'node:crypto'
+import type { Req, Res } from './_lib/http.js'
+import { supabaseAdmin } from './_lib/http.js'
+import { esc, layout, sendMail } from './_lib/brevo.js'
+
+/**
+ * Webhook du widget TemplatesBooth (w_w8ug6cp9me).
+ * 1. vérifie X-TBW-Signature (HMAC-SHA256 du corps brut, secret TBW_SIGNING_SECRET) ;
+ * 2. enregistre la soumission dans templatesbooth_soumissions (une ligne par demande, mise à jour à chaque édition) ;
+ * 3. copie l'aperçu personnalisé dans Storage (bucket « template », dossier templatesbooth/) ;
+ * 4. l'ajoute à la fiche mission Zing (prestations.templates) quand le devis est connu, et passe l'étape template à « reçu » ;
+ * 5. prévient l'équipe par email.
+ * Les liens de téléchargement TemplatesBooth (PNG, PSD…) ne marchent que connecté au compte membre :
+ * ils sont gardés tels quels pour l'équipe, jamais montrés au client.
+ */
+export const config = { api: { bodyParser: false } }
+
+type Selection = {
+  post_id?: number; layout?: string; title?: string; thumb?: string
+  preview?: string | null
+  design?: { preview_url?: string; text?: string[] } | null
+  downloads?: { formats?: { key: string; url: string }[] }
+  wording?: Record<string, string>
+}
+type Demande = {
+  id: string; widget?: string; status?: string
+  customer?: { name?: string; email?: string; phone?: string }
+  event?: { date?: string }
+  selections?: Selection[]
+  source?: { ref?: string; data?: Record<string, string> }
+  updated_at?: string
+}
+
+const FORMATS: Record<string, string> = {
+  '26strip': 'Bandes 2×6 (marque-page)',
+  '26horizontal': 'Bande 2×6 horizontale',
+  '46postcard-p': 'Portrait 4×6',
+  '46postcard-l': 'Paysage 4×6',
+  '46postcard-h': 'Demi-demi 4×6',
+  square: 'Carré',
+}
+
+async function lireCorps(req: Req): Promise<Buffer> {
+  const chunks: Buffer[] = []
+  for await (const c of req) chunks.push(typeof c === 'string' ? Buffer.from(c) : c)
+  return Buffer.concat(chunks)
+}
+
+function signatureOk(raw: Buffer, header: string | undefined, secret: string) {
+  const attendu = Buffer.from('sha256=' + createHmac('sha256', secret).update(raw).digest('hex'))
+  const recu = Buffer.from(String(header ?? ''))
+  return recu.length === attendu.length && timingSafeEqual(recu, attendu)
+}
+
+export default async function handler(req: Req, res: Res) {
+  if (req.method !== 'POST') return res.status(405).send('POST uniquement')
+  const secret = process.env.TBW_SIGNING_SECRET?.trim()
+  if (!secret) return res.status(500).send('secret manquant')
+  const raw = await lireCorps(req)
+  if (!signatureOk(raw, req.headers['x-tbw-signature'] as string | undefined, secret)) return res.status(401).send('signature invalide')
+
+  let body: { event?: string; test?: boolean; request?: Demande }
+  try { body = JSON.parse(raw.toString('utf8')) } catch { return res.status(400).send('json invalide') }
+  const r = body.request
+  if (!r?.id) return res.status(400).send('demande manquante')
+  if (body.test) return res.status(200).json({ ok: true, test: true })
+
+  try {
+    await traiter(body.event ?? '', r, String(req.headers['x-tbw-delivery'] ?? ''))
+    return res.status(200).json({ ok: true })
+  } catch (e) {
+    console.error('templatesbooth', e)
+    return res.status(500).send('erreur')
+  }
+}
+
+async function traiter(event: string, r: Demande, livraison: string) {
+  const admin = supabaseAdmin()
+  const { data: deja } = await admin.from('templatesbooth_soumissions')
+    .select('derniere_livraison,updated_at,fichier_url').eq('request_id', r.id).maybeSingle()
+  if (livraison && deja?.derniere_livraison === livraison) return
+  if (deja?.updated_at && r.updated_at && new Date(r.updated_at) < new Date(deja.updated_at)) return
+
+  const sel = r.selections?.[0] ?? {}
+  const apercu = sel.design?.preview_url || sel.preview || sel.thumb || null
+  const png = sel.downloads?.formats?.find((f) => f.key === 'png')?.url ?? null
+  const quoteId = r.source?.data?.quote_id?.trim() || null
+  const email = r.customer?.email?.trim().toLowerCase() || null
+
+  // Copie de l'aperçu : les liens TemplatesBooth signés expirent, notre copie reste.
+  let fichier = deja?.fichier_url ?? null
+  if (apercu && event !== 'request.status_changed') {
+    try {
+      const img = await fetch(apercu)
+      if (img.ok) {
+        const chemin = `templatesbooth/${r.id}-${Date.now()}.png`
+        const { error } = await admin.storage.from('template').upload(chemin, Buffer.from(await img.arrayBuffer()), { contentType: img.headers.get('content-type') ?? 'image/png', upsert: true })
+        if (!error) fichier = admin.storage.from('template').getPublicUrl(chemin).data.publicUrl
+      }
+    } catch (e) { console.error('copie aperçu', e) }
+  }
+
+  const ligne = {
+    request_id: r.id, widget: r.widget ?? null, email, quote_id: quoteId, ref: r.source?.ref ?? null,
+    statut: r.status ?? null, titre: sel.title ?? null, layout: sel.layout ?? null,
+    apercu_url: apercu, fichier_url: fichier, telechargement_png: png,
+    payload: r, derniere_livraison: livraison || null, updated_at: r.updated_at ?? new Date().toISOString(),
+  }
+  const { error } = await admin.from('templatesbooth_soumissions').upsert(ligne, { onConflict: 'request_id' })
+  if (error) throw error
+
+  if (event === 'request.status_changed') return
+
+  // Fiche mission Zing
+  if (quoteId && fichier) {
+    const { data: presta } = await admin.from('prestations').select('id,templates,template_statut').eq('quote_id', quoteId)
+      .order('created_at', { ascending: false }).limit(1).maybeSingle()
+    if (presta) {
+      const liste = (Array.isArray(presta.templates) ? presta.templates : []).filter((t: { tb_request?: string }) => t?.tb_request !== r.id)
+      liste.push({
+        url: fichier, name: sel.title ?? 'Template TemplatesBooth', nom: r.customer?.name ?? '',
+        format: FORMATS[sel.layout ?? ''] ?? sel.layout ?? '', date_event: r.event?.date ?? null,
+        received_at: new Date().toISOString(), source: 'templatesbooth', tb_request: r.id, telechargement_png: png,
+      })
+      const maj: Record<string, unknown> = { templates: liste }
+      try {
+        const st = JSON.parse(presta.template_statut ?? '')
+        if (st && typeof st === 'object' && Number(st.template ?? 0) < 2) maj.template_statut = JSON.stringify({ ...st, template: 2 })
+      } catch {
+        if (!presta.template_statut || presta.template_statut === 'en_attente') maj.template_statut = 'recu'
+      }
+      const { error: e2 } = await admin.from('prestations').update(maj).eq('id', presta.id)
+      if (e2) console.error('maj prestation', e2)
+    }
+  }
+
+  const qui = r.customer?.name || email || 'Client'
+  const quoi = event === 'request.edited' ? 'Template modifié' : 'Nouveau template'
+  const textes = (sel.design?.text ?? Object.values(sel.wording ?? {})).filter(Boolean)
+  await sendMail({
+    to: [{ email: process.env.HELP_NOTIFY_EMAIL || 'contact@timetosmile.fr' }],
+    subject: `${quoi} · ${qui}${r.source?.ref ? ` · ${r.source.ref}` : ''}`,
+    html: layout(`${quoi} · ${esc(qui)}`, `
+      <p><b>${esc(sel.title ?? '')}</b> · ${esc(FORMATS[sel.layout ?? ''] ?? sel.layout ?? '')}</p>
+      <p>${esc(email ?? '')}${r.event?.date ? ` · événement le ${esc(r.event.date)}` : ''}${r.source?.ref ? ` · devis ${esc(r.source.ref)}` : ''}</p>
+      ${textes.length ? `<p>Textes : ${textes.map((t) => esc(t)).join(' · ')}</p>` : ''}
+      ${fichier ? `<p><img src="${esc(fichier)}" alt="" style="max-width:100%;border-radius:8px"></p>` : ''}
+      ${png ? `<p><a href="${esc(png)}">Télécharger le PNG d'impression</a> (connecté à TemplatesBooth)</p>` : ''}
+      ${quoteId ? '' : '<p>Aucun devis lié : à rattacher à la main.</p>'}`),
+  }).catch((e) => console.error('mail', e))
+}

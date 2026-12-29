@@ -1,7 +1,11 @@
 import { api } from './api'
 
+export type TemplateEnvoye = { recu: boolean; titre: string; format: string; apercu: string | null; envoye_le: string | null }
+
 export type Reservation = {
   numero: string
+  quote_id: string
+  nom: string
   reserve_le: string | null
   statut: string
   evenement: { type: string; date: string; heure: string; lieu: string; personnes: number | null }
@@ -13,6 +17,7 @@ export type Reservation = {
   devis_pdf: string | null
   lien_photos: string | null
   template_statut: string
+  template: TemplateEnvoye
 }
 export type Souhaits = Record<string, string>
 export type Dossier = { reservation: Reservation; souhaits: { donnees: Souhaits; created_at: string } | null }

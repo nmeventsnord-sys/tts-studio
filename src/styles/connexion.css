@@ -178,3 +178,10 @@
 .st-etapes li{display:flex;gap:10px;align-items:flex-start}
 .st-etapes li b{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:99px;background:var(--sable);font-size:11px;flex-shrink:0}
 .st-etapes .fort{background:#FCEFC7;border-radius:10px;padding:8px 10px}
+
+/* Studio · widget TemplatesBooth */
+.tb-cadre{position:relative;margin-top:12px;border:1px solid var(--gris,#E6E2D6);border-radius:18px;overflow:hidden;background:#FFFDF7}
+.tb-cadre iframe{display:block;width:100%;height:calc(100vh - 150px);min-height:640px;border:0}
+.tb-attente{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;color:var(--sec,#44586A);pointer-events:none}
+.cx-ok{background:#E7F4EC;color:#1E7A4A;border-radius:12px;padding:10px 14px}
+.es-apercu{display:block;max-height:140px;max-width:100%;border-radius:10px;border:1px solid var(--gris,#E6E2D6);margin:2px 0 4px}

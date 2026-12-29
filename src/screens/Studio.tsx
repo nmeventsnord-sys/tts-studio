@@ -1,12 +1,11 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { EspaceTop } from '../components/EspaceTop'
 import { Help } from '../components/Help'
-import { ThemeThumb } from '../components/ThemeThumb'
-import { readInfo } from '../data/formats'
 import { api } from '../lib/api'
 import { useSession } from '../lib/session'
-import { CATEGORIES, STYLES, fold, formatCount, loadThemes, type Theme } from '../lib/themes'
+import { chargerDossier, type Dossier } from '../lib/espace'
+import { parseDate } from '../lib/dates'
 import '../styles/connexion.css'
 
 type Parcours = 'modele' | 'libre' | 'canva'
@@ -27,12 +26,8 @@ export default function Studio() {
     setParams(p, { replace: true })
   }
 
-  const [themes, setThemes] = useState<Theme[] | null>(null)
-  const [err, setErr] = useState('')
-  useEffect(() => { loadThemes().then(setThemes, (e) => setErr(e.message)) }, [])
-
   const CHOIX: { k: Parcours; tag: string; titre: string; txt: string; jaune?: boolean }[] = [
-    { k: 'modele', tag: 'Le plus simple', jaune: true, titre: "Partir d'un modèle", txt: `${themes ? themes.length : 'Plus de 140'} designs prêts : vos prénoms et votre date sont déjà en place.` },
+    { k: 'modele', tag: 'Le plus simple', jaune: true, titre: "Partir d'un modèle", txt: 'Plus de 900 designs : choisissez un thème, puis le format, et adaptez vos textes.' },
     { k: 'libre', tag: 'Page vierge', titre: 'Créer de A à Z', txt: 'Fond, textes, photos, logo : composez librement.' },
     { k: 'canva', tag: 'Déjà prêt', titre: 'Envoyer mon Canva', txt: 'Partagez le lien de votre design en accès « peut modifier ».' },
   ]
@@ -56,7 +51,7 @@ export default function Studio() {
           ))}
         </div>
 
-        {parcours === 'modele' && <Galerie themes={themes} err={err} params={params} setParam={setParam} />}
+        {parcours === 'modele' && <Modeles />}
         {parcours === 'libre' && <FormatsVierges />}
         {parcours === 'canva' && <Canva />}
       </main>
@@ -65,91 +60,83 @@ export default function Studio() {
   )
 }
 
-function Galerie({ themes, err, params, setParam }: { themes: Theme[] | null; err: string; params: URLSearchParams; setParam: (k: string, v: string) => void }) {
-  const nav = useNavigate()
-  const info = useMemo(readInfo, [])
-  const [zoom, setZoom] = useState<Theme | null>(null)
-  const q = params.get('q') ?? ''
-  const cat = params.get('cat') ?? 'mariage'
-  const style = params.get('style') ?? ''
+const TB_ORIGIN = 'https://widget.templatesbooth.com'
+const TB_WIDGET = 'w_w8ug6cp9me'
 
-  const trouves = useMemo(() => {
-    const mots = fold(q).split(/\s+/).filter(Boolean)
-    return (themes ?? []).filter((t) => {
-      const txt = fold([t.name, t.font_name, t.style, t.category, t.slug].filter(Boolean).join(' '))
-      return mots.every((w) => txt.includes(w))
-    })
-  }, [themes, q])
-  // Avec une recherche : toutes catégories ; sinon la catégorie choisie.
-  const base = useMemo(() => (q ? trouves : trouves.filter((t) => t.category === cat)), [trouves, q, cat])
-  const affiches = useMemo(() => (style ? base.filter((t) => t.style === style) : base), [base, style])
-  const styles = useMemo(() => {
-    const s = new Set(base.map((t) => t.style).filter(Boolean) as string[])
-    return [...STYLES.filter((x) => s.has(x)), ...[...s].filter((x) => !(STYLES as readonly string[]).includes(x)).sort()]
-  }, [base])
+const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
-  const ouvrir = (t: Theme) => nav(`/formats/${t.slug ?? t.id}`)
+/**
+ * « Partir d'un modèle » : le widget TemplatesBooth (catalogue, éditeur aux polices d'origine, formulaire),
+ * aux couleurs Time To Smile. Rempli d'avance avec le client et lié à son devis (champ quote_id) :
+ * l'envoi revient par webhook (api/templatesbooth) dans la fiche mission.
+ * Une borne à bandes ne voit que les bandes 2×6.
+ */
+function Modeles() {
+  const { identity } = useSession()
+  const [d, setD] = useState<Dossier | null>(null)
+  const [pret, setPret] = useState(false)
+  const [envoye, setEnvoye] = useState(() => new URLSearchParams(window.location.search).has('envoye'))
+  const frame = useRef<HTMLIFrameElement>(null)
+  useEffect(() => { chargerDossier().then(setD, () => setD(null)) }, [])
+
+  const r = d?.reservation
+  const dateEv = parseDate(r?.evenement.date ?? identity?.evenement?.date)
+  const borne = (r?.prestations[0]?.libelle ?? '').toLowerCase()
+  const bandes = /bande|strip|2\s?x\s?6|marque-page/.test(borne)
+
+  const src = useMemo(() => {
+    const p = new URLSearchParams({ boxed: '1', tbw_lang: 'fr' })
+    if (r?.numero) p.set('tbw_ref', r.numero)
+    if (dateEv) p.set('tbw_date', iso(dateEv))
+    if (bandes) p.set('tbw_only', 'layouts:26strip')
+    p.set('tbw_return', `${window.location.origin}/studio?envoye=1`)
+    return `${TB_ORIGIN}/w/${TB_WIDGET}/embed/?${p}`
+  }, [r?.numero, dateEv?.getTime(), bandes])
+
+  useEffect(() => {
+    const onMsg = (e: MessageEvent) => {
+      if (e.origin !== TB_ORIGIN || e.source !== frame.current?.contentWindow) return
+      const m = e.data as { type?: string; v?: number }
+      if (!m || m.v !== 2) return
+      if (m.type === 'tbw:ready') {
+        setPret(true)
+        frame.current?.contentWindow?.postMessage({
+          type: 'tbw:prefill', v: 2,
+          fields: {
+            name: r?.nom || `${identity?.prenom ?? ''} ${identity?.nom ?? ''}`.trim() || undefined,
+            email: identity?.email,
+            date: dateEv ? iso(dateEv) : undefined,
+            ref: r?.numero || undefined,
+            data: r?.quote_id ? { quote_id: r.quote_id } : undefined,
+            lock: true,
+          },
+        }, TB_ORIGIN)
+      }
+      if (m.type === 'tbw:submitted' || m.type === 'tbw:edited') setEnvoye(true)
+    }
+    window.addEventListener('message', onMsg)
+    return () => window.removeEventListener('message', onMsg)
+  }, [r?.nom, r?.numero, r?.quote_id, identity?.email, identity?.prenom, identity?.nom, dateEv?.getTime()])
+
+  // On attend le dossier pour que l'envoi soit bien rattaché à la réservation.
+  if (!d && identity?.kind === 'user') return <p className="st-compte">Chargement des modèles…</p>
 
   return (
-    <section>
-      <div className="st-barre">
-        <div className="st-ligne">
-          <input className="st-rech" type="search" value={q} onChange={(e) => setParam('q', e.target.value)}
-            placeholder="Rechercher un modèle : eucalyptus, or, noir, champêtre…" aria-label="Rechercher un modèle" />
-          <div className="st-f">
-            {CATEGORIES.map((c) => (
-              <button key={c.key} type="button" aria-pressed={!q && cat === c.key} onClick={() => { setParam('q', ''); setParam('cat', c.key) }}>
-                {c.label}<b>{(themes ?? []).filter((t) => t.category === c.key).length}</b>
-              </button>
-            ))}
-          </div>
-        </div>
-        {styles.length > 0 && (
-          <div className="st-f st-s">
-            <button type="button" aria-pressed={!style} onClick={() => setParam('style', '')}>Tous les styles</button>
-            {styles.map((s) => <button key={s} type="button" aria-pressed={style === s} onClick={() => setParam('style', s)}>{s}</button>)}
-          </div>
-        )}
-      </div>
-
-      {err && <p className="cx-msg cx-err">{err}</p>}
-      <p className="st-compte">
-        {!themes ? 'Chargement des modèles…' : q ? `${affiches.length} modèle${affiches.length > 1 ? 's' : ''} pour « ${q} »` : `${affiches.length} modèle${affiches.length > 1 ? 's' : ''}`}
-      </p>
-
-      <div className="st-grille">
-        {!themes && Array.from({ length: 8 }, (_, i) => <div key={i} className="st-k st-skel"><div className="st-th" /><div className="st-b"><b>&nbsp;</b></div></div>)}
-        {themes && affiches.length === 0 && (
-          <p className="st-vide">Aucun modèle ne correspond. Essayez un autre mot, ou <button type="button" className="cx-lien" onClick={() => setParam('p', 'libre')}>créez votre template de A à Z</button>.</p>
-        )}
-        {affiches.map((t) => {
-          const n = formatCount(t)
-          return (
-            <article className="st-k" key={t.id}>
-              <div className="st-th" onClick={() => (t.preview_url ? setZoom(t) : ouvrir(t))} role="button" tabIndex={0} aria-label={`Agrandir ${t.name}`}
-                onKeyDown={(e) => e.key === 'Enter' && (t.preview_url ? setZoom(t) : ouvrir(t))}>
-                {t.preview_url ? <img src={t.preview_url} alt="" loading="lazy" /> : <ThemeThumb theme={t} info={info} />}
-                {t.style && <span className="st-st">{t.style}</span>}
-              </div>
-              <div className="st-b">
-                <b>{t.name}</b>
-                <span>{n} format{n > 1 ? 's' : ''}{t.font_name ? ` · ${t.font_name}` : ''}</span>
-                <button type="button" className="st-go" onClick={() => ouvrir(t)} disabled={!n}>Personnaliser</button>
-              </div>
-            </article>
-          )
-        })}
-      </div>
-
-      {zoom && (
-        <div className="st-lb" onClick={() => setZoom(null)} role="dialog" aria-label={zoom.name}>
-          <img src={zoom.preview_url!} alt="" />
-          <div className="st-lb-bas" onClick={(e) => e.stopPropagation()}>
-            <b>{zoom.name}</b>
-            <button type="button" className="cx-btn" onClick={() => ouvrir(zoom)}>Personnaliser ce modèle</button>
-          </div>
-        </div>
+    <section className="tb">
+      {envoye && (
+        <p className="cx-msg cx-ok">Merci, votre template est bien envoyé. Il apparaît dans votre espace ; vous pouvez le modifier ici tant que l'événement n'est pas passé.</p>
       )}
+      {r?.template.recu && !envoye && (
+        <p className="cx-msg">Vous avez déjà envoyé « {r.template.titre} ». Choisissez un autre modèle pour le remplacer, ou rouvrez le vôtre depuis le widget.</p>
+      )}
+      <p className="st-compte">
+        {bandes ? 'Votre borne imprime des bandes 2×6 : seuls ces modèles sont affichés. ' : ''}
+        Choisissez un thème, puis le format, et personnalisez vos textes avant d'envoyer.
+      </p>
+      <div className="tb-cadre">
+        {!pret && <div className="tb-attente">Chargement des modèles…</div>}
+        <iframe ref={frame} src={src} title="Choisir et personnaliser un modèle" allow="clipboard-write; screen-wake-lock" />
+      </div>
     </section>
   )
 }

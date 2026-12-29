@@ -30,10 +30,24 @@ export default handler(async (req) => {
       .select('donnees,created_at').eq('quote_id', quoteId).eq('type', 'livraison')
       .order('created_at', { ascending: false }).limit(1)
     const p = d.presta
+    const { data: soum } = await admin.from('templatesbooth_soumissions')
+      .select('titre,layout,fichier_url,apercu_url,updated_at')
+      .or(`quote_id.eq.${quoteId.replace(/[^\w-]/g, '')},email.eq.${user.email.toLowerCase()}`)
+      .order('updated_at', { ascending: false }).limit(1)
+    const s = soum?.[0]
+    const zing = Array.isArray(p.templates) ? (p.templates as { url?: string; name?: string; format?: string; received_at?: string }[]) : []
+    const dernier = zing[zing.length - 1]
+    const template = s
+      ? { recu: true, titre: s.titre ?? '', format: s.layout ?? '', apercu: s.fichier_url ?? s.apercu_url ?? null, envoye_le: s.updated_at }
+      : dernier?.url
+        ? { recu: true, titre: dernier.name ?? '', format: dernier.format ?? '', apercu: dernier.url, envoye_le: dernier.received_at ?? null }
+        : { recu: false, titre: '', format: '', apercu: null, envoye_le: null }
     const lignes = Array.isArray(d.quote.lignes) ? (d.quote.lignes as { designation?: string; total_ttc?: number }[]) : []
     return {
       reservation: {
         numero: d.quote.numero ?? '',
+        quote_id: quoteId,
+        nom: `${d.client.prenom ?? ''} ${d.client.nom ?? ''}`.trim(),
         reserve_le: p.created_at ?? null,
         statut: p.statut ?? '',
         evenement: { type: p.type_evenement ?? '', date: p.date_evenement ?? '', heure: p.heure_evenement ?? '', lieu: p.lieu_evenement ?? '', personnes: p.nb_personnes ?? null },
@@ -51,6 +65,7 @@ export default handler(async (req) => {
         devis_pdf: typeof d.quote.pdf_url === 'string' && d.quote.pdf_url.startsWith('http') ? d.quote.pdf_url : null,
         lien_photos: typeof p.lien_photos === 'string' && p.lien_photos.startsWith('http') ? p.lien_photos : null,
         template_statut: p.template_statut ?? '',
+        template,
       },
       souhaits: souhaits?.[0] ?? null,
     }

@@ -10,7 +10,7 @@ const PRESTA = [
   'id', 'quote_id', 'statut', 'type_evenement', 'date_evenement', 'heure_evenement', 'lieu_evenement', 'nb_personnes',
   'type_borne', 'nb_bornes', 'mode_livraison', 'adresse_livraison', 'date_livraison', 'heure_livraison',
   'adresse_recuperation', 'date_recuperation', 'heure_recuperation', 'acompte', 'montant_recu', 'paiement_statut',
-  'lien_photos', 'template_statut', 'created_at',
+  'lien_photos', 'template_statut', 'templates', 'created_at',
 ].join(',')
 
 /** Adresses de test : entrent sans réservation et voient un dossier de démonstration. */
