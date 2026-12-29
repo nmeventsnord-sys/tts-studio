@@ -86,6 +86,8 @@ const FORMATS_TB: { k: string; l: string }[] = [
   { k: '46postcard-h', l: 'Demi-demi 10×15' },
 ]
 const PHOTOS = [1, 2, 3, 4]
+/** Modèles importés ouverts dans le canevas TTS : désactivé tant que l'import n'est pas complet. */
+const CANEVAS_TTS = false
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
@@ -112,7 +114,7 @@ function Modeles() {
   const vus = useRef<number[]>([])
   const ouvrirSiImporte = () => {
     const m = importes.current
-    if (!m) return
+    if (!CANEVAS_TTS || !m) return
     const i = choix.current.ids.findIndex((x) => m.has(x))
     if (i < 0) return
     const id = choix.current.ids[i]
@@ -128,7 +130,7 @@ function Modeles() {
         return [String(t.slug).slice(3), [...de('tb26'), ...de('tb46'), null, ...de('tb64')]]
       }))
       // Lien direct ?design=<ID> vers un modèle importé : on va droit à l'éditeur.
-      if (design && importes.current.has(design)) { nav(`/formats/tb-${design}`, { replace: true }); return }
+      if (CANEVAS_TTS && design && importes.current.has(design)) { nav(`/formats/tb-${design}`, { replace: true }); return }
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -239,6 +241,17 @@ function Modeles() {
         </div>
         <p className="tb-astuce"><b>4 · Les couleurs de votre événement</b> : bouton « Couleurs et filtres » en haut de la galerie. Vous pouvez choisir plusieurs designs et les envoyer ensemble.</p>
       </div>
+      <details className="tb-tuto">
+        <summary>Comment personnaliser votre modèle ? <i>5 étapes, 2 minutes</i></summary>
+        <ol>
+          <li><b>Cliquez sur un modèle</b> pour l'agrandir, puis sur <b>« Personnaliser »</b>.</li>
+          <li><b>Changez les textes</b> dans les cases à droite (prénoms, date, hashtag) : le modèle se met à jour en direct. La corbeille supprime un texte, l'icône à côté le duplique.</li>
+          <li><b>Déplacez un texte</b> avec les flèches ← ↑ ↓ →. Le bouton <b>A</b> change la police, la taille et la couleur.</li>
+          <li><b>Ajoutez votre logo ou une image</b> avec « Ajouter logo ou image » (PNG ou JPEG, 3 images maximum). Les flèches ↶ ↷ en haut annulent une modification.</li>
+          <li>Cliquez sur <b>« Enregistrer »</b>. Vos coordonnées sont déjà remplies : cliquez sur <b>« Suivant »</b> et validez l'envoi. Votre modèle arrive directement dans votre réservation. Vous pouvez aussi « Ajouter un autre design » avant d'envoyer.</li>
+        </ol>
+        <p>Un souci, une idée plus précise ? Appelez-nous au 03 74 47 12 36, on s'en occupe avec vous.</p>
+      </details>
       <div className="tb-cadre">
         {!pret && <div className="tb-attente">Chargement des modèles…</div>}
         <iframe key={src} ref={frame} src={src} title="Choisir et personnaliser un modèle" allow="clipboard-write; screen-wake-lock" />

@@ -192,3 +192,10 @@
 .tb-et i{font-style:normal;font-weight:500;color:var(--sec);margin-left:6px}
 .tb-astuce{margin:0;font-size:12px;color:var(--sec)}
 .st-f button:disabled{opacity:.4;cursor:default}
+.tb-tuto{margin:0 0 14px;border:1px solid rgba(4,34,49,.12);border-radius:12px;background:#fff;padding:12px 16px;font-size:13px;color:var(--sec)}
+.tb-tuto summary{cursor:pointer;font-weight:600;color:#042231;list-style:none}
+.tb-tuto summary::-webkit-details-marker{display:none}
+.tb-tuto summary::before{content:"?";display:inline-grid;place-items:center;width:20px;height:20px;margin-right:8px;border-radius:50%;background:#042231;color:#FFFDF7;font-size:12px}
+.tb-tuto summary i{font-style:normal;font-weight:400;margin-left:6px;opacity:.7}
+.tb-tuto ol{margin:12px 0 8px;padding-left:20px;display:grid;gap:6px}
+.tb-tuto p{margin:0;font-size:12px}
