@@ -111,11 +111,11 @@ async function traiter(event: string, r: Demande, livraison: string) {
 
   if (event === 'request.status_changed') return
 
-  // Fiche mission Zing
-  if (quoteId && fichier) {
-    const { data: presta } = await admin.from('prestations').select('id,templates,template_statut').eq('quote_id', quoteId)
-      .order('created_at', { ascending: false }).limit(1).maybeSingle()
-    if (presta) {
+  // Fiche mission Zing : par le devis transmis, sinon par l'email + la date de l'événement
+  const presta = fichier ? await trouverPrestation(quoteId, email, r.event?.date ?? null) : null
+  if (presta === 'ambigu') console.warn('templatesbooth: plusieurs réservations pour', email)
+  if (presta && presta !== 'ambigu') {
+    {
       const liste = (Array.isArray(presta.templates) ? presta.templates : []).filter((t: { tb_request?: string }) => t?.tb_request !== r.id)
       liste.push({
         url: fichier, name: sel.title ?? 'Template TemplatesBooth', nom: r.customer?.name ?? '',
@@ -133,6 +133,7 @@ async function traiter(event: string, r: Demande, livraison: string) {
       if (e2) console.error('maj prestation', e2)
     }
   }
+  const rattache = !!presta && presta !== 'ambigu'
 
   const qui = r.customer?.name || email || 'Client'
   const quoi = event === 'request.edited' ? 'Template modifié' : 'Nouveau template'
@@ -146,6 +147,38 @@ async function traiter(event: string, r: Demande, livraison: string) {
       ${textes.length ? `<p>Textes : ${textes.map((t) => esc(t)).join(' · ')}</p>` : ''}
       ${fichier ? `<p><img src="${esc(fichier)}" alt="" style="max-width:100%;border-radius:8px"></p>` : ''}
       ${png ? `<p><a href="${esc(png)}">Télécharger le PNG d'impression</a> (connecté à TemplatesBooth)</p>` : ''}
-      ${quoteId ? '' : '<p>Aucun devis lié : à rattacher à la main.</p>'}`),
+      ${rattache ? '<p>Ajouté à la fiche mission dans Zing.</p>' : presta === 'ambigu' ? "<p><b>Plusieurs réservations avec cet email et aucune à cette date</b> : à rattacher à la main dans Zing.</p>" : '<p><b>Aucune réservation trouvée</b> : à rattacher à la main dans Zing.</p>'}`),
   }).catch((e) => console.error('mail', e))
+}
+
+type Presta = { id: string; templates: unknown; template_statut: string | null; date_evenement?: string | null }
+
+/** « 2027-01-01 » ou « 01/01/2027 » → « 2027-01-01 » (null si illisible). */
+function isoDate(s: string | null | undefined): string | null {
+  if (!s) return null
+  let m = s.match(/(\d{4})-(\d{2})-(\d{2})/)
+  if (m) return `${m[1]}-${m[2]}-${m[3]}`
+  m = s.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/)
+  return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : null
+}
+
+/** La fiche mission visée : devis transmis par le Studio, sinon l'unique réservation de l'email (ou celle à la date de l'événement). */
+async function trouverPrestation(quoteId: string | null, email: string | null, date: string | null): Promise<Presta | 'ambigu' | null> {
+  const admin = supabaseAdmin()
+  const cols = 'id,templates,template_statut,date_evenement'
+  if (quoteId) {
+    const { data } = await admin.from('prestations').select(cols).eq('quote_id', quoteId).order('created_at', { ascending: false }).limit(1).maybeSingle()
+    if (data) return data as Presta
+  }
+  if (!email) return null
+  const { data: clients } = await admin.from('clients').select('id').ilike('email', email.replace(/[%_]/g, '\\$&'))
+  if (!clients?.length) return null
+  const { data: quotes } = await admin.from('quotes').select('id').in('contact_id', clients.map((c) => String(c.id)))
+  if (!quotes?.length) return null
+  const { data: prestas } = await admin.from('prestations').select(cols).in('quote_id', quotes.map((q) => String(q.id)))
+  const liste = (prestas ?? []) as Presta[]
+  if (liste.length <= 1) return liste[0] ?? null
+  const jour = isoDate(date)
+  const memeJour = jour ? liste.filter((p) => isoDate(p.date_evenement) === jour) : []
+  return memeJour.length === 1 ? memeJour[0] : 'ambigu'
 }
