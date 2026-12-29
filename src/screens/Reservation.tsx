@@ -99,7 +99,7 @@ function Creneau({ num, titre, liste, date, heure, onDate, onHeure, children }: 
       <div className="es-bulle-h"><h3>{num} · {titre}</h3>{date && heure ? <i>{enClair(date)}, {heure}</i> : <i className="vide">à choisir</i>}</div>
       <span className="es-lab">Le jour</span>
       {liste.length
-        ? <div className="es-jours" role="group" aria-label={`Jour, ${titre}`}>
+        ? <div className="es-jrs" role="group" aria-label={`Jour, ${titre}`}>
             {liste.map((j) => <button key={j.v} type="button" disabled={!j.ok} aria-pressed={date === j.v} onClick={() => onDate(j.v)}>{j.nom}<small>{j.sous}</small></button>)}
           </div>
         : <input type="date" value={date} onChange={(e) => onDate(e.target.value)} />}
