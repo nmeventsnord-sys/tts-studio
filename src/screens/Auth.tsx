@@ -4,12 +4,15 @@ import { useSession } from '../lib/session'
 import '../styles/connexion.css'
 
 /**
- * « Connecte-toi ou crée ton espace en un clic » — style du site timetosmile.fr (ivoire, navy, jaune, Montserrat).
- * Un seul formulaire : email de réservation + mot de passe.
+ * « Connectez-vous ou créez votre espace en un clic » — mêmes règles que timetosmile.fr et sa Console
+ * (Montserrat hébergée, ivoire, navy, jaune). Un seul formulaire : email de réservation + mot de passe.
  * - Première visite : l'espace est créé et un email de validation Time To Smile part.
  * - Visites suivantes : connexion directe.
  */
 type Etape = 'form' | 'envoye' | 'non-valide' | 'oubli' | 'oubli-envoye'
+
+const TEL = '03 74 47 12 36'
+const TEL_LIEN = 'tel:+33374471236'
 
 export default function Auth() {
   const { identity, enter, resend, forgot } = useSession()
@@ -51,93 +54,95 @@ export default function Auth() {
   return (
     <main className="cx">
       <div className="cx-in">
-        <a className="cx-logo" href="https://www.timetosmile.fr" aria-label="Time To Smile, retour au site">
-          <img src="/brand/logo.png" width={48} height={48} alt="" />
-          <span>Time To Smile</span>
-        </a>
-
         <section className="cx-card" aria-live="polite">
+          <a className="cx-marque" href="https://www.timetosmile.fr">Time To Smile<i aria-hidden="true" /></a>
+
           {(etape === 'envoye' || etape === 'non-valide') && (
             <>
-              <p className="cx-sur">{etape === 'envoye' ? 'Espace créé' : 'Dernière étape'}</p>
-              <h1>Valide ton adresse email</h1>
+              <h1>Validez votre adresse email</h1>
               <p className="cx-txt">
                 {etape === 'envoye'
-                  ? <>On vient d'envoyer un email à <b>{email}</b>. Clique sur « Valider mon espace » : tu arrives directement dans le Studio.</>
-                  : <>Ton espace existe mais ton adresse n'est pas encore validée. Clique sur le lien reçu à <b>{email}</b>, ou demande-en un nouveau.</>}
+                  ? <>Votre espace est créé. Un email vient de partir à <b>{email}</b> : cliquez sur « Valider mon espace » pour arriver directement dans le Studio.</>
+                  : <>Votre espace existe, mais votre adresse n'est pas encore validée. Cliquez sur le lien reçu à <b>{email}</b>, ou demandez-en un nouveau.</>}
               </p>
-              <p className="cx-aide">Rien reçu après quelques minutes ? Regarde dans les indésirables.</p>
-              {err && <p className="cx-err" role="alert">{err}</p>}
-              {renvoye
-                ? <p className="cx-ok">Un nouvel email vient de partir.</p>
-                : <button type="button" className="cx-btn cx-btn-contour" disabled={busy} onClick={renvoyer}>{busy ? 'Envoi…' : "Renvoyer l'email"}</button>}
-              <button type="button" className="cx-lien" onClick={() => go('form')}>Modifier l'adresse email</button>
+              <p className="cx-msg cx-info">Rien reçu après quelques minutes ? Regardez dans les courriers indésirables.</p>
+              {err && <p className="cx-msg cx-err" role="alert">{err}</p>}
+              <div className="cx-form">
+                {renvoye
+                  ? <p className="cx-msg cx-ok" style={{ margin: 0 }}>Un nouvel email vient de partir.</p>
+                  : <button type="button" className="cx-btn cx-btn-contour" disabled={busy} onClick={renvoyer}>{busy ? 'Envoi…' : "Renvoyer l'email"}</button>}
+              </div>
+              <div className="cx-sep"><button type="button" className="cx-lien" onClick={() => go('form')}>Modifier l'adresse email</button></div>
             </>
           )}
 
           {etape === 'oubli-envoye' && (
             <>
-              <h1>Regarde ta boîte mail</h1>
-              <p className="cx-txt">Si un espace existe pour <b>{email}</b>, un email vient de partir avec un lien pour choisir un nouveau mot de passe.</p>
-              <button type="button" className="cx-lien" onClick={() => go('form')}>Retour à la connexion</button>
+              <h1>Consultez votre boîte mail</h1>
+              <p className="cx-txt">Si un espace existe pour <b>{email}</b>, un email vient de partir avec un lien pour choisir un nouveau mot de passe. Il est valable une heure.</p>
+              <div className="cx-sep"><button type="button" className="cx-lien" onClick={() => go('form')}>Retour à la connexion</button></div>
             </>
           )}
 
           {(etape === 'form' || etape === 'oubli') && (
-            <form onSubmit={submit} noValidate={false}>
+            <>
               {etape === 'form' ? (
                 <>
-                  <h1>Connecte-toi ou crée ton espace en un clic</h1>
-                  <p className="cx-txt">Ton template, tes photos après l'événement et ta réservation, au même endroit.</p>
+                  <h1>Connectez-vous ou créez votre espace en un clic</h1>
+                  <p className="cx-txt">Votre template, vos photos après l'événement et votre réservation, au même endroit.</p>
                 </>
               ) : (
                 <>
                   <h1>Mot de passe oublié</h1>
-                  <p className="cx-txt">Indique ton email : tu recevras un lien pour en choisir un nouveau.</p>
+                  <p className="cx-txt">Indiquez votre email : vous recevrez un lien pour en choisir un nouveau.</p>
                 </>
               )}
 
-              {err && <p className="cx-err" role="alert">{err}</p>}
+              {err && <p className="cx-msg cx-err" role="alert">{err}</p>}
 
-              <label className="cx-champ">
-                <span>Email de ta réservation</span>
-                <input
-                  type="email" inputMode="email" required autoComplete="email" autoFocus
-                  placeholder="prenom.nom@gmail.com"
-                  value={email} onChange={(e) => setEmail(e.target.value)}
-                />
-              </label>
-
-              {etape === 'form' && (
+              <form className="cx-form" onSubmit={submit}>
                 <label className="cx-champ">
-                  <span>Mot de passe</span>
-                  <span className="cx-pw">
-                    <input
-                      type={showPw ? 'text' : 'password'} required minLength={6} autoComplete="current-password"
-                      value={password} onChange={(e) => setPassword(e.target.value)}
-                    />
-                    <button type="button" onClick={() => setShowPw(!showPw)} aria-pressed={showPw}>{showPw ? 'Masquer' : 'Afficher'}</button>
-                  </span>
-                  <small>Première visite : choisis-le maintenant, 6 caractères minimum.</small>
+                  <span>Email de votre réservation</span>
+                  <input
+                    type="email" inputMode="email" required autoComplete="email" autoFocus
+                    placeholder="prenom.nom@exemple.fr"
+                    value={email} onChange={(e) => setEmail(e.target.value)}
+                  />
                 </label>
-              )}
 
-              <button className="cx-btn" disabled={busy}>
-                {busy ? 'Un instant…' : etape === 'form' ? 'Créer mon espace' : 'Recevoir le lien'}
-              </button>
+                {etape === 'form' && (
+                  <label className="cx-champ">
+                    <span>Mot de passe</span>
+                    <span className="cx-pw">
+                      <input
+                        type={showPw ? 'text' : 'password'} required minLength={6} autoComplete="current-password"
+                        value={password} onChange={(e) => setPassword(e.target.value)}
+                      />
+                      <button type="button" onClick={() => setShowPw(!showPw)} aria-pressed={showPw}>{showPw ? 'Masquer' : 'Afficher'}</button>
+                    </span>
+                    <small>Première visite : choisissez-le maintenant, 6 caractères minimum.</small>
+                  </label>
+                )}
 
-              {etape === 'form'
-                ? <>
-                    <p className="cx-aide cx-centre">Déjà un espace ? Le même bouton te connecte.</p>
-                    <button type="button" className="cx-lien" onClick={() => go('oubli')}>Mot de passe oublié ?</button>
-                  </>
-                : <button type="button" className="cx-lien" onClick={() => go('form')}>Retour à la connexion</button>}
-            </form>
+                <button className="cx-btn" disabled={busy}>
+                  {busy ? 'Un instant…' : etape === 'form' ? 'Créer mon espace' : 'Recevoir le lien'}
+                </button>
+              </form>
+
+              <div className="cx-sep">
+                {etape === 'form'
+                  ? <>
+                      <span>Vous avez déjà un espace ? Le même bouton vous connecte.</span>
+                      <button type="button" className="cx-lien" onClick={() => go('oubli')}>Mot de passe oublié ?</button>
+                    </>
+                  : <button type="button" className="cx-lien" onClick={() => go('form')}>Retour à la connexion</button>}
+              </div>
+            </>
           )}
         </section>
 
         <p className="cx-pied">
-          Une question ? <a href="tel:+33685275465">06 85 27 54 65</a> · <a href="mailto:contact@timetosmile.fr">contact@timetosmile.fr</a>
+          Une question ? <a href={TEL_LIEN}>{TEL}</a> · <a href="mailto:contact@timetosmile.fr">contact@timetosmile.fr</a>
         </p>
       </div>
     </main>

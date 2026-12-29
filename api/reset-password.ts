@@ -1,5 +1,5 @@
 import { handler, HttpError, isEmail, supabaseAdmin } from './_lib/http.js'
-import { bouton, layout, NOREPLY, sendMail } from './_lib/brevo.js'
+import { bouton, layout, sendMail } from './_lib/brevo.js'
 
 /** Mot de passe oublié : lien de récupération Supabase, envoyé par Brevo aux couleurs du Studio. */
 export default handler(async (req) => {
@@ -20,7 +20,6 @@ export default handler(async (req) => {
   if (error || !data?.properties?.action_link) return { ok: true }
 
   await sendMail({
-    sender: NOREPLY,
     to: [{ email: email.trim() }],
     subject: 'Votre nouveau mot de passe Time To Smile',
     html: layout(

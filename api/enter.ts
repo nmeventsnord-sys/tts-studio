@@ -1,14 +1,14 @@
 import { currentUser, handler, HttpError, isEmail, supabaseAdmin } from './_lib/http.js'
-import { bouton, esc, layout, NOREPLY, sendMail } from './_lib/brevo.js'
+import { bouton, esc, layout, sendMail } from './_lib/brevo.js'
 
 /**
- * Espace client : « Connecte-toi ou crée ton espace en un clic ».
+ * Espace client : « Connectez-vous ou créez votre espace en un clic ».
  *
  * action « creer » (défaut) { email, password, redirectTo }
  *   - L'email doit correspondre à une réservation Zing : clients.email → quotes.contact_id → prestations.quote_id.
  *     Sans réservation, rien n'est créé : seul un compte existant (équipe) pourra se connecter.
  *   - Pas encore d'espace : il est créé avec ce mot de passe, NON validé, et un email Time To Smile
- *     (noreply@timetosmile.fr, via Brevo) part avec le lien de validation. → { statut: 'envoye' }
+ *     (contact@timetosmile.fr, via Brevo) part avec le lien de validation. → { statut: 'envoye' }
  *   - Espace existant : rien n'est créé, le navigateur se connecte. → { statut: 'existant' }
  * action « renvoi » { email, redirectTo } : renvoie le lien de validation d'un espace pas encore validé.
  * action « profil » (connecté) : recopie prénom, nom et événement de la fiche dans le profil.
@@ -29,7 +29,7 @@ export default handler(async (req) => {
     return { ok: true }
   }
 
-  if (!isEmail(b.email)) throw new HttpError(400, 'Indique une adresse email valide.')
+  if (!isEmail(b.email)) throw new HttpError(400, 'Indiquez une adresse email valide.')
   const email = b.email.trim().toLowerCase()
   const redirectTo = safeRedirect(b.redirectTo)
 
@@ -68,7 +68,6 @@ export default handler(async (req) => {
 async function sendValidation(email: string, prenom: string, link: string) {
   const bonjour = prenom ? `Bonjour ${esc(prenom)},` : 'Bonjour,'
   await sendMail({
-    sender: NOREPLY,
     to: [{ email }],
     subject: 'Validez votre espace Time To Smile',
     html: layout(

@@ -28,7 +28,7 @@ type Ctx = {
 /** connecte : session ouverte · a-valider : espace créé, email parti · non-valide : espace pas encore validé */
 export type EnterResult = 'connecte' | 'a-valider' | 'non-valide'
 const GUEST_KEY = 'tts-studio-guest'
-export const NOT_FOUND = "Cet email ne correspond à aucune réservation. Utilise l'adresse donnée lors de ta commande, ou écris-nous à contact@timetosmile.fr."
+export const NOT_FOUND = "Cet email ne correspond à aucune réservation. Utilisez l'adresse donnée lors de votre commande, ou écrivez-nous à contact@timetosmile.fr."
 const SessionCtx = createContext<Ctx | null>(null)
 
 const readGuest = (): Guest | null => {
@@ -74,7 +74,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       if (r.statut === 'sans-reservation') throw new Error(NOT_FOUND)
       if (/not confirmed/i.test(error.message)) return 'non-valide'
       throw new Error(/invalid login/i.test(error.message)
-        ? 'Mot de passe incorrect. Utilise « Mot de passe oublié ? » si besoin.'
+        ? 'Mot de passe incorrect. Utilisez « Mot de passe oublié ? » si besoin.'
         : error.message)
     }
     if (r.statut === 'existant') {
