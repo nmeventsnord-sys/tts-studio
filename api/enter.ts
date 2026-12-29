@@ -38,8 +38,8 @@ export default handler(async (req) => {
     if (!reservation) return { ok: true }
     // Lien magique : valide l'adresse et ouvre l'espace. Même réponse dans tous les cas.
     const { data } = await admin.auth.admin.generateLink({ type: 'magiclink', email, options: { redirectTo } })
-    const link = data?.properties?.action_link
-    if (link) await sendValidation(email, reservation.prenom, link)
+    const h = data?.properties?.hashed_token
+    if (h) await sendValidation(email, reservation.prenom, lienValidation(redirectTo, h, 'magiclink'))
     return { ok: true }
   }
 
@@ -59,11 +59,23 @@ export default handler(async (req) => {
     if (/already|registered|exists/i.test(error.message)) return { statut: 'existant' }
     throw new HttpError(500, error.message)
   }
-  const link = data.properties?.action_link
+  const h = data.properties?.hashed_token
+  const link = h ? lienValidation(redirectTo, h, 'signup') : data.properties?.action_link
   if (!link) throw new HttpError(500, 'Lien de validation indisponible.')
   await sendValidation(email, reservation.prenom, link)
   return { statut: 'envoye' }
 })
+
+/**
+ * Lien de validation vers NOTRE page /valider (vérification du jeton côté navigateur),
+ * sans passer par la redirection Supabase : plus de « site inaccessible » si l'adresse n'est pas autorisée.
+ */
+function lienValidation(base: string, hashed: string, type: 'signup' | 'magiclink') {
+  const u = new URL('/valider', base)
+  u.searchParams.set('token_hash', hashed)
+  u.searchParams.set('type', type)
+  return u.toString()
+}
 
 async function sendValidation(email: string, prenom: string, link: string) {
   const bonjour = prenom ? `Bonjour ${esc(prenom)},` : 'Bonjour,'
