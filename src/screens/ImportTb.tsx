@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { unzipSync } from 'fflate'
+import JSZip from 'jszip'
 import { supabase } from '../lib/supabase'
 
 /**
@@ -17,10 +17,10 @@ export default function ImportTb() {
     const tous: File[] = []
     for (const f of Array.from(files)) {
       if (!f.name.endsWith('.zip')) { tous.push(f); continue }
-      const z = unzipSync(new Uint8Array(await f.arrayBuffer()))
-      for (const [nom, data] of Object.entries(z)) {
-        const base = nom.split('/').pop()!
-        if (base) tous.push(new File([data as BlobPart], base))
+      const z = await JSZip.loadAsync(await f.arrayBuffer())
+      for (const e of Object.values(z.files)) {
+        const base = e.name.split('/').pop()!
+        if (!e.dir && base) tous.push(new File([await e.async('blob')], base))
       }
     }
     for (const f of tous) {
