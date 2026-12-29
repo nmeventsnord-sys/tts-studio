@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Maquette · Créer votre template · Time To Smile</title>
+<style>
+@font-face{font-family:"Montserrat TTS";src:url("/brand/montserrat-latin-wght-normal.woff2") format("woff2");font-weight:400 800;font-display:swap}
+:root{--navy:#042231;--navy-700:#163848;--jaune:#F4C040;--ivoire:#FFFDF7;--blanc:#fff;--gris:#E6E2D6;--sable:#F3F0E7;--sec:#44586A;--ocre:#7D5E00;--pale:#FCEFC7}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--ivoire);color:var(--navy);font-family:"Montserrat TTS",Montserrat,ui-sans-serif,system-ui,sans-serif;font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;padding-bottom:env(safe-area-inset-bottom)}
+button,input{font:inherit;color:inherit}
+a{color:inherit}
+.bandeau{background:var(--pale);font-size:11px;text-align:center;padding:6px 12px;color:var(--navy)}
+.top{border-bottom:1px solid var(--gris);background:var(--ivoire);position:sticky;top:0;z-index:20}
+.top-in{max-width:1080px;margin:0 auto;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.marque{font-weight:700;font-size:16px;letter-spacing:-.02em;display:inline-flex;align-items:baseline}
+.marque i{display:inline-block;width:6px;height:6px;border-radius:9px;background:var(--jaune);margin-left:3px}
+.marque small{font-size:12px;font-weight:600;color:var(--sec);margin-left:10px;letter-spacing:0}
+.qui{font-size:12px;color:var(--sec);display:flex;gap:14px;align-items:center}
+.qui button{background:none;border:none;font-size:12px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;color:var(--navy)}
+.wrap{max-width:1080px;margin:0 auto;padding:22px 20px 64px}
+.retour{background:none;border:none;font-size:12px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.sur{margin:16px 0 0;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ocre)}
+h1{font-size:22px;line-height:1.2;font-weight:700;letter-spacing:-.02em;margin:6px 0 4px}
+.sous{font-size:13px;color:var(--sec)}
+.choix{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+.c{border:1px solid var(--gris);border-radius:14px;background:var(--blanc);padding:16px;cursor:pointer;display:flex;flex-direction:column;gap:6px;text-align:left;transition:border-color .2s}
+.c:hover{border-color:var(--navy)}
+.c[aria-pressed=true]{border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy)}
+.c h2{font-size:15px;font-weight:700;letter-spacing:-.01em}
+.c p{font-size:12px;color:var(--sec)}
+.t{align-self:flex-start;font-size:10px;font-weight:600;border-radius:99px;padding:3px 8px;background:var(--sable)}
+.t.j{background:var(--pale)}
+.barre{position:sticky;top:53px;z-index:10;background:var(--ivoire);margin-top:22px;padding:14px 0 12px;border-top:1px solid var(--gris);display:flex;flex-direction:column;gap:10px}
+.ligne{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.rech{flex:1;min-width:220px;height:40px;border:1px solid var(--gris);border-radius:10px;background:var(--blanc);padding:0 12px;font-size:13px;outline:none}
+.rech:focus{border-color:var(--navy)}
+.f{display:flex;gap:6px;flex-wrap:wrap}
+.f button{border:1px solid var(--gris);background:var(--blanc);border-radius:99px;padding:6px 12px;font-size:12px;cursor:pointer}
+.f button b{font-weight:600;color:var(--sec);margin-left:4px}
+.f button[aria-pressed=true]{background:var(--navy);color:var(--ivoire);border-color:var(--navy)}
+.f button[aria-pressed=true] b{color:var(--jaune)}
+.f.s button{padding:4px 10px;font-size:11px}
+.f.s button[aria-pressed=true]{background:var(--pale);color:var(--navy);border-color:var(--jaune)}
+.compte{font-size:12px;color:var(--sec);margin-top:4px}
+.grille{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:12px}
+@media(max-width:980px){.grille{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:720px){.choix{grid-template-columns:1fr}.grille{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+.k{border:1px solid var(--gris);border-radius:14px;background:var(--blanc);overflow:hidden;display:flex;flex-direction:column;transition:border-color .2s,transform .2s}
+.k:hover{border-color:var(--navy);transform:translateY(-2px)}
+.th{aspect-ratio:4/3;background:var(--sable);display:flex;align-items:center;justify-content:center;position:relative;cursor:zoom-in;overflow:hidden}
+.th img{width:100%;height:100%;object-fit:contain;padding:6px}
+.st{position:absolute;top:8px;left:8px;font-size:10px;font-weight:600;background:var(--blanc);border:1px solid var(--gris);border-radius:99px;padding:2px 8px}
+.b{padding:10px 12px 12px;display:flex;flex-direction:column;gap:2px}
+.b b{font-size:13px;font-weight:600;line-height:1.3}
+.b span{font-size:11px;color:var(--sec)}
+.go{margin-top:8px;height:36px;border:1.5px solid var(--navy);background:transparent;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer}
+.go:hover{background:var(--navy);color:var(--ivoire)}
+.vide{grid-column:1/-1;text-align:center;padding:40px 10px;color:var(--sec);font-size:13px}
+.skel .th{background:linear-gradient(90deg,#efece6 25%,#f7f5f2 50%,#efece6 75%);background-size:200% 100%;animation:sh 1.2s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.panneau{display:none;margin-top:18px;border:1px solid var(--gris);border-radius:14px;background:var(--blanc);padding:20px}
+.panneau.on{display:block}
+.panneau h2{font-size:16px;font-weight:700;margin-bottom:4px}
+.fmts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.fm{border:1px solid var(--gris);border-radius:12px;padding:14px;text-align:center;cursor:pointer}
+.fm:hover{border-color:var(--navy)}
+.fm div{margin:0 auto 10px;border:2px solid var(--navy);border-radius:3px}
+.fm b{font-size:13px;font-weight:600;display:block}.fm span{font-size:11px;color:var(--sec)}
+.champ{display:block;margin-top:14px}.champ span{display:block;font-size:12px;font-weight:600;color:var(--sec)}
+.champ input{margin-top:6px;width:100%;height:42px;border:1px solid var(--gris);border-radius:10px;padding:0 12px;font-size:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 20px;border:none;border-radius:12px;background:var(--jaune);color:var(--navy);font-size:13px;font-weight:600;cursor:pointer;margin-top:14px}
+.etapes{display:flex;flex-direction:column;gap:8px;margin-top:12px;font-size:13px}
+.etapes li{list-style:none;display:flex;gap:10px}.etapes li b{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:99px;background:var(--sable);font-size:11px;flex-shrink:0}
+.etapes .fort{background:var(--pale);border-radius:10px;padding:8px 10px}
+.lb{position:fixed;inset:0;background:rgba(4,34,49,.88);display:none;align-items:center;justify-content:center;z-index:50;padding:20px;cursor:zoom-out}
+.lb.on{display:flex}.lb img{max-width:min(1000px,94vw);max-height:84vh;border-radius:10px;background:#fff}
+.lb p{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);color:#fff;font-size:13px;font-weight:600}
+:focus-visible{outline:3px solid var(--jaune);outline-offset:2px;border-radius:6px}
+</style>
+</head>
+<body>
+<div class="bandeau">Maquette : vrais modèles de la base, aucun envoi. La version définitive sera intégrée au Studio.</div>
+<header class="top"><div class="top-in">
+  <span class="marque">Time To Smile<i></i><small>Studio</small></span>
+  <span class="qui"><span>sophie.martin@gmail.com</span><button type="button">Mon espace</button></span>
+</div></header>
+
+<main class="wrap">
+  <button type="button" class="retour">← Mon espace</button>
+  <p class="sur">Votre template</p>
+  <h1>Créer votre template</h1>
+  <p class="sous">Le design imprimé sous vos photos. Une fois terminé, il arrive directement dans votre dossier.</p>
+
+  <div class="choix" role="group" aria-label="Façon de créer">
+    <button class="c" data-p="modele" aria-pressed="true"><span class="t j">Le plus simple</span><h2>Partir d'un modèle</h2><p><span id="nbtot">Plus de 140</span> designs prêts : vos prénoms et votre date sont déjà en place.</p></button>
+    <button class="c" data-p="libre" aria-pressed="false"><span class="t">Page vierge</span><h2>Créer de A à Z</h2><p>Fond, textes, photos, logo : composez librement.</p></button>
+    <button class="c" data-p="canva" aria-pressed="false"><span class="t">Déjà prêt</span><h2>Envoyer mon Canva</h2><p>Partagez le lien de votre design en accès « peut modifier ».</p></button>
+  </div>
+
+  <section id="p-modele">
+    <div class="barre">
+      <div class="ligne">
+        <input class="rech" id="q" type="search" placeholder="Rechercher un modèle : eucalyptus, or, noir, champêtre…" aria-label="Rechercher un modèle">
+        <div class="f" id="cats"></div>
+      </div>
+      <div class="f s" id="styles"></div>
+    </div>
+    <p class="compte" id="compte">Chargement des modèles…</p>
+    <div class="grille" id="grille"></div>
+  </section>
+
+  <section class="panneau" id="p-libre">
+    <h2>Choisissez votre format</h2>
+    <p class="sous">Le format dépend de ce que votre borne imprime. Vous pourrez revenir ici sans perdre votre travail.</p>
+    <div class="fmts">
+      <div class="fm"><div style="width:44px;height:66px"></div><b>Portrait</b><span>10 × 15 cm</span></div>
+      <div class="fm"><div style="width:66px;height:44px;margin-top:11px;margin-bottom:21px"></div><b>Paysage</b><span>15 × 10 cm</span></div>
+      <div class="fm"><div style="width:44px;height:66px;background:linear-gradient(90deg,transparent 49%,#042231 49% 51%,transparent 51%)"></div><b>Marque-page</b><span>2 bandes 5 × 15 cm</span></div>
+    </div>
+  </section>
+
+  <section class="panneau" id="p-canva">
+    <h2>Envoyez votre design Canva</h2>
+    <ol class="etapes">
+      <li><b>1</b>Ouvrez votre design dans Canva, puis « Partager ».</li>
+      <li><b>2</b>« Accès via le lien » : choisissez « Toute personne disposant du lien ».</li>
+      <li class="fort"><b>3</b>Réglez le droit sur « Peut modifier » : sans cela, nous ne pouvons pas préparer l'impression.</li>
+      <li><b>4</b>Copiez le lien et collez-le ci-dessous.</li>
+    </ol>
+    <label class="champ"><span>Lien de votre design Canva</span><input placeholder="https://www.canva.com/design/…"></label>
+    <button class="btn" type="button">Envoyer mon design</button>
+  </section>
+</main>
+
+<div class="lb" id="lb"><img id="lbi" alt=""><p id="lbt"></p></div>
+
+<script>
+const URL_SB = 'https://qfizhtcwxwjvohukmzay.supabase.co'
+const CLE = 'sb_publishable_U4S9u-vLq_McUIrvKhHTPA_SMyuESiE'
+const CATS = [['mariage','Mariage'],['anniversaire','Anniversaire'],['remise-diplomes','Diplômes'],['saisonnalites','Saisons'],['autre','Autre']]
+let T = [], cat = 'mariage', style = '', q = ''
+const $ = (id) => document.getElementById(id)
+const norm = (s) => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+
+$('grille').innerHTML = Array(8).fill('<div class="k skel"><div class="th"></div><div class="b"><b>&nbsp;</b><span>&nbsp;</span></div></div>').join('')
+
+fetch(`${URL_SB}/rest/v1/themes?select=id,name,category,style,preview_url,font_name,fmts,sort_order&active=eq.true&order=sort_order.asc.nullslast,name.asc`, { headers: { apikey: CLE, Authorization: `Bearer ${CLE}` } })
+  .then((r) => r.json())
+  .then((d) => { T = Array.isArray(d) ? d : []; $('nbtot').textContent = T.length; rendreCats(); rendreStyles(); rendre() })
+  .catch(() => { $('compte').textContent = 'Impossible de charger les modèles.' })
+
+function rendreCats() {
+  $('cats').innerHTML = CATS.map(([k, l]) => `<button type="button" data-k="${k}" aria-pressed="${k === cat}">${l}<b>${T.filter((t) => t.category === k).length}</b></button>`).join('')
+  $('cats').querySelectorAll('button').forEach((b) => b.onclick = () => { cat = b.dataset.k; style = ''; rendreCats(); rendreStyles(); rendre() })
+}
+function rendreStyles() {
+  const st = [...new Set(T.filter((t) => t.category === cat && t.style).map((t) => t.style))].sort()
+  $('styles').innerHTML = ['', ...st].map((s) => `<button type="button" data-s="${esc(s)}" aria-pressed="${s === style}">${s ? esc(s) : 'Tous les styles'}</button>`).join('')
+  $('styles').querySelectorAll('button').forEach((b) => b.onclick = () => { style = b.dataset.s; rendreStyles(); rendre() })
+}
+function rendre() {
+  const l = T.filter((t) => (q ? true : t.category === cat))
+    .filter((t) => !style || t.style === style)
+    .filter((t) => !q || norm(`${t.name} ${t.style} ${t.category}`).includes(norm(q)))
+  $('compte').textContent = q ? `${l.length} modèle${l.length > 1 ? 's' : ''} pour « ${q} »` : `${l.length} modèle${l.length > 1 ? 's' : ''}`
+  $('grille').innerHTML = l.length ? l.map((t, i) => {
+    const nf = t.fmts ? Object.keys(t.fmts).length : 0
+    return `<article class="k"><div class="th" data-i="${i}">${t.preview_url ? `<img loading="lazy" src="${esc(t.preview_url)}" alt="">` : ''}${t.style ? `<span class="st">${esc(t.style)}</span>` : ''}</div>
+      <div class="b"><b>${esc(t.name)}</b><span>${nf} format${nf > 1 ? 's' : ''}${t.font_name ? ` · ${esc(t.font_name)}` : ''}</span><button class="go" type="button">Personnaliser</button></div></article>`
+  }).join('') : '<p class="vide">Aucun modèle ne correspond. Essayez un autre mot ou créez votre template de A à Z.</p>'
+  $('grille').querySelectorAll('.th').forEach((d) => d.onclick = () => { const t = l[+d.dataset.i]; if (!t.preview_url) return; $('lbi').src = t.preview_url; $('lbt').textContent = t.name; $('lb').classList.add('on') })
+}
+$('q').oninput = (e) => { q = e.target.value.trim(); rendre() }
+$('lb').onclick = () => $('lb').classList.remove('on')
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('lb').classList.remove('on') })
+document.querySelectorAll('.c').forEach((b) => b.onclick = () => {
+  document.querySelectorAll('.c').forEach((x) => x.setAttribute('aria-pressed', String(x === b)))
+  $('p-modele').style.display = b.dataset.p === 'modele' ? '' : 'none'
+  $('p-libre').classList.toggle('on', b.dataset.p === 'libre')
+  $('p-canva').classList.toggle('on', b.dataset.p === 'canva')
+})
+</script>
+</body>
+</html>
