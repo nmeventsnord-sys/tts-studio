@@ -63,6 +63,29 @@ export default function Studio() {
 const TB_ORIGIN = 'https://widget.templatesbooth.com'
 const TB_WIDGET = 'w_w8ug6cp9me'
 
+/** Occasions (IDs anglais des catégories TemplatesBooth, config du widget). */
+const OCCASIONS: { k: string; l: string; ids: number[]; mots?: RegExp }[] = [
+  { k: 'tous', l: 'Toutes', ids: [] },
+  { k: 'mariage', l: 'Mariage', ids: [6], mots: /mariage|wedding/ },
+  { k: 'anniversaire', l: 'Anniversaire', ids: [51, 642], mots: /anniv|birthday/ },
+  { k: 'diplome', l: 'Diplômes', ids: [49, 636], mots: /dipl|gala|promo/ },
+  { k: 'noel', l: 'Noël', ids: [22], mots: /noel|noël|christmas/ },
+  { k: 'nouvel-an', l: 'Nouvel An', ids: [23], mots: /nouvel|reveillon|réveillon/ },
+  { k: 'hiver', l: 'Hiver', ids: [47] },
+  { k: 'halloween', l: 'Halloween', ids: [21], mots: /halloween/ },
+  { k: 'art-deco', l: 'Art déco', ids: [25] },
+  { k: 'soiree', l: 'Casino et soirée', ids: [128, 121], mots: /soir|casino/ },
+  { k: 'entreprise', l: 'Entreprise', ids: [258], mots: /entreprise|seminaire|séminaire|corporate|salon/ },
+  { k: 'famille', l: 'Baptême et famille', ids: [123, 50, 126], mots: /bapt|communion|naissance|famille/ },
+]
+const FORMATS_TB: { k: string; l: string }[] = [
+  { k: '26strip', l: 'Bandes 2×6' },
+  { k: '46postcard-p', l: 'Portrait 4×6' },
+  { k: '46postcard-l', l: 'Paysage 4×6' },
+  { k: '46postcard-h', l: 'Demi-demi 4×6' },
+  { k: 'square', l: 'Carré' },
+]
+
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
 /**
@@ -83,15 +106,25 @@ function Modeles() {
   const dateEv = parseDate(r?.evenement.date ?? identity?.evenement?.date)
   const borne = (r?.prestations[0]?.libelle ?? '').toLowerCase()
   const bandes = /bande|strip|2\s?x\s?6|marque-page/.test(borne)
+  const typeEv = (r?.evenement.type ?? identity?.evenement?.type ?? '').toLowerCase()
+  const [occ, setOcc] = useState<string | null>(null)
+  const occasion = occ ?? OCCASIONS.find((o) => o.mots?.test(typeEv))?.k ?? 'tous'
+  const [formats, setFormats] = useState<string[]>([])
+  const choisis = bandes ? ['26strip'] : formats
+  const basculer = (k: string) => setFormats((f) => (f.includes(k) ? f.filter((x) => x !== k) : [...f, k]))
+  const regle = [
+    OCCASIONS.find((o) => o.k === occasion)?.ids.length ? `categories:${OCCASIONS.find((o) => o.k === occasion)!.ids.join(',')}` : '',
+    choisis.length ? `layouts:${choisis.join(',')}` : '',
+  ].filter(Boolean).join(';')
 
   const src = useMemo(() => {
     const p = new URLSearchParams({ boxed: '1', tbw_lang: 'fr' })
     if (r?.numero) p.set('tbw_ref', r.numero)
     if (dateEv) p.set('tbw_date', iso(dateEv))
-    if (bandes) p.set('tbw_only', 'layouts:26strip')
+    if (regle) p.set('tbw_only', regle)
     p.set('tbw_return', `${window.location.origin}/studio?envoye=1`)
     return `${TB_ORIGIN}/w/${TB_WIDGET}/embed/?${p}`
-  }, [r?.numero, dateEv?.getTime(), bandes])
+  }, [r?.numero, dateEv?.getTime(), regle])
 
   useEffect(() => {
     const onMsg = (e: MessageEvent) => {
@@ -129,13 +162,30 @@ function Modeles() {
       {r?.template.recu && !envoye && (
         <p className="cx-msg">Vous avez déjà envoyé « {r.template.titre} ». Choisissez un autre modèle pour le remplacer, ou rouvrez le vôtre depuis le widget.</p>
       )}
-      <p className="st-compte">
-        {bandes ? 'Votre borne imprime des bandes 2×6 : seuls ces modèles sont affichés. ' : ''}
-        Choisissez un thème, puis le format, et personnalisez vos textes avant d'envoyer.
-      </p>
+      <div className="tb-filtres">
+        <div className="tb-groupe">
+          <span className="tb-et">1 · L'occasion</span>
+          <div className="st-f" role="group" aria-label="Occasion">
+            {OCCASIONS.map((o) => (
+              <button key={o.k} type="button" aria-pressed={occasion === o.k} onClick={() => { setOcc(o.k); setPret(false) }}>{o.l}</button>
+            ))}
+          </div>
+        </div>
+        <div className="tb-groupe">
+          <span className="tb-et">2 · Les formats souhaités <i>{bandes ? 'votre borne imprime des bandes' : 'plusieurs choix possibles'}</i></span>
+          <div className="st-f" role="group" aria-label="Formats">
+            {!bandes && <button type="button" aria-pressed={formats.length === 0} onClick={() => { setFormats([]); setPret(false) }}>Tous</button>}
+            {FORMATS_TB.map((f) => (
+              <button key={f.k} type="button" aria-pressed={choisis.includes(f.k)} disabled={bandes && f.k !== '26strip'}
+                onClick={() => { if (!bandes) { basculer(f.k); setPret(false) } }}>{f.l}</button>
+            ))}
+          </div>
+        </div>
+        <p className="tb-astuce">3 · Les couleurs de votre événement : bouton <b>Filtres</b> dans la galerie. Vous pouvez choisir plusieurs designs et les envoyer ensemble.</p>
+      </div>
       <div className="tb-cadre">
         {!pret && <div className="tb-attente">Chargement des modèles…</div>}
-        <iframe ref={frame} src={src} title="Choisir et personnaliser un modèle" allow="clipboard-write; screen-wake-lock" />
+        <iframe key={src} ref={frame} src={src} title="Choisir et personnaliser un modèle" allow="clipboard-write; screen-wake-lock" />
       </div>
     </section>
   )
