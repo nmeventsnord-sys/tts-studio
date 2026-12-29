@@ -244,11 +244,11 @@ function Modeles() {
       <details className="tb-tuto">
         <summary>Comment personnaliser votre modèle ? <i>5 étapes, 2 minutes</i></summary>
         <ol>
-          <li><b>Cliquez sur un modèle</b> pour l'agrandir, puis sur <b>« Personnaliser »</b>.</li>
-          <li><b>Changez les textes</b> dans les cases à droite (prénoms, date, hashtag) : le modèle se met à jour en direct. La corbeille supprime un texte, l'icône à côté le duplique.</li>
-          <li><b>Déplacez un texte</b> avec les flèches ← ↑ ↓ →. Le bouton <b>A</b> change la police, la taille et la couleur.</li>
-          <li><b>Ajoutez votre logo ou une image</b> avec « Ajouter logo ou image » (PNG ou JPEG, 3 images maximum). Les flèches ↶ ↷ en haut annulent une modification.</li>
-          <li>Cliquez sur <b>« Enregistrer »</b>. Vos coordonnées sont déjà remplies : cliquez sur <b>« Suivant »</b> et validez l'envoi. Votre modèle arrive directement dans votre réservation. Vous pouvez aussi « Ajouter un autre design » avant d'envoyer.</li>
+          <li><b>Cliquez sur un modèle</b>, puis sur <b>« Personnaliser ce design »</b>.</li>
+          <li><b>Changez tous les textes</b> dans les cases à droite (prénoms, date, hashtag) : le modèle se met à jour en direct. La corbeille supprime un texte.</li>
+          <li><b>Le bouton A</b> change la police, la taille et la couleur. <b>Les flèches ← ↑ ↓ →</b> déplacent le texte.</li>
+          <li><b>Votre logo</b> : « Ajouter logo ou image », de préférence un <b>PNG sur fond transparent</b>, puis placez-le avec les flèches.</li>
+          <li>Cliquez sur <b>« Enregistrer »</b> : vos coordonnées sont déjà remplies, cliquez sur « Suivant » et validez l'envoi. Votre modèle arrive directement dans votre réservation.</li>
         </ol>
         <p>Un souci, une idée plus précise ? Appelez-nous au 03 74 47 12 36, on s'en occupe avec vous.</p>
       </details>
