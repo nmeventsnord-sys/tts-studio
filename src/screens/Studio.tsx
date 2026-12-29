@@ -241,8 +241,9 @@ function Modeles() {
         </div>
         <p className="tb-astuce"><b>4 · Les couleurs de votre événement</b> : bouton « Couleurs et filtres » en haut de la galerie. Vous pouvez choisir plusieurs designs et les envoyer ensemble.</p>
       </div>
-      <details className="tb-tuto">
-        <summary>Comment personnaliser votre modèle ? <i>5 étapes, 2 minutes</i></summary>
+      <details className="tb-tuto" open>
+        <summary>Comment personnaliser votre modèle ? <i>la vidéo en 1 minute</i></summary>
+        <video className="tb-video" src="/tuto/personnaliser.mp4" poster="/tuto/personnaliser.jpg" controls playsInline preload="metadata" />
         <ol>
           <li><b>Cliquez sur un modèle</b>, puis sur <b>« Personnaliser ce design »</b>.</li>
           <li><b>Changez tous les textes</b> dans les cases à droite (prénoms, date, hashtag) : le modèle se met à jour en direct. La corbeille supprime un texte.</li>
