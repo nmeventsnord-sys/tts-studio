@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { unzipSync } from 'fflate'
 import { supabase } from '../lib/supabase'
 
 /**
@@ -12,7 +13,17 @@ export default function ImportTb() {
   async function deposer(files: FileList | null) {
     if (!files) return
     const lignes: string[] = []
+    // Les lots arrivent en .zip : on les déplie en fichiers « <ID>__<format>.webp » / « <ID>__theme.json »
+    const tous: File[] = []
     for (const f of Array.from(files)) {
+      if (!f.name.endsWith('.zip')) { tous.push(f); continue }
+      const z = unzipSync(new Uint8Array(await f.arrayBuffer()))
+      for (const [nom, data] of Object.entries(z)) {
+        const base = nom.split('/').pop()!
+        if (base) tous.push(new File([data as BlobPart], base))
+      }
+    }
+    for (const f of tous) {
       const m = f.name.match(/^(\d+)__([\w-]+\.(webp|json))$/)
       if (!m) { lignes.push(`ignoré ${f.name}`); continue }
       const { error } = await supabase.storage.from('template').upload(`tb/${m[1]}/${m[2]}`, f, {
@@ -21,7 +32,7 @@ export default function ImportTb() {
       lignes.push(`${error ? 'ERREUR' : 'ok'} ${f.name}${error ? ' ' + error.message : ''}`)
     }
     // Fiche thème : une fois les images en place
-    for (const f of Array.from(files).filter((x) => x.name.endsWith('__theme.json'))) {
+    for (const f of tous.filter((x) => x.name.endsWith('__theme.json'))) {
       const { data, error } = await supabase.rpc('tb_import_theme', { p: JSON.parse(await f.text()) })
       lignes.push(`${error ? 'ERREUR thème ' + error.message : 'thème ' + data}`)
     }
