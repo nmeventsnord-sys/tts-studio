@@ -243,7 +243,7 @@ function Modeles() {
       </div>
       <details className="tb-tuto" open>
         <summary>Comment personnaliser votre modèle ? <i>la vidéo en 1 minute</i></summary>
-        <video className="tb-video" src="/tuto/personnaliser.mp4" poster="/tuto/personnaliser.jpg" controls playsInline preload="metadata" />
+        <video className="tb-video" src="/tuto/personnaliser.mp4?v=2" poster="/tuto/personnaliser.jpg?v=2" controls playsInline preload="metadata" />
         <ol>
           <li><b>Cliquez sur un modèle</b>, puis sur <b>« Personnaliser ce design »</b>.</li>
           <li><b>Changez tous les textes</b> dans les cases à droite (prénoms, date, hashtag) : le modèle se met à jour en direct. La corbeille supprime un texte.</li>
