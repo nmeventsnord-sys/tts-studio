@@ -20,15 +20,19 @@ export default function Parcours() {
 
   if (!identity) return null
   const who = identity.prenom || identity.email.split('@')[0]
+  const ev = identity.evenement
+  const quand = [ev?.date && `le ${ev.date}`, ev?.lieu && `à ${ev.lieu}`].filter(Boolean).join(' ')
 
   return (
     <section>
       <Hero
         title={`Bonjour ${who}, comment veux-tu créer ton template ?`}
-        sub="Ton design partira directement dans ton dossier — l'email de ta commande fait le lien."
+        sub={quand
+          ? `Ton template pour ton événement ${quand} partira directement dans ton dossier.`
+          : "Ton design partira directement dans ton dossier — l'email de ta commande fait le lien."}
         right={
           <div className="hero-id">
-            <span>{identity.kind === 'user' ? 'Connecté·e' : 'Invité·e'} · {identity.email}</span>·
+            <span>{identity.email}</span>·
             <button className="lnk" onClick={() => nav('/projets')}>Mes projets{count !== null ? ` (${count}/${MAX_PROJECTS})` : ''}</button>·
             <button className="lnk" onClick={() => signOut().then(() => nav('/connexion'))}>Déconnexion</button>
           </div>

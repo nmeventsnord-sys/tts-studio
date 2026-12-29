@@ -5,12 +5,16 @@ import { api } from './api'
 
 export type Guest = { prenom: string; nom: string; email: string }
 /** Personne qui crée le template : compte connecté ou invité. L'email fait le lien avec le dossier Zing. */
-export type Identity = Guest & { kind: 'user' | 'guest'; userId?: string }
+export type Evenement = { date: string; lieu: string; type: string }
+export type Identity = Guest & { kind: 'user' | 'guest'; userId?: string; evenement?: Evenement }
 
 type Ctx = {
   ready: boolean
   identity: Identity | null
   recovery: boolean
+  /** Entrée client : email de réservation seul (vérifié dans Zing), sans mot de passe. */
+  enter: (email: string) => Promise<void>
+  /** Accès équipe : email + mot de passe (comptes Zing, mode master). */
   signIn: (email: string, password: string) => Promise<void>
   signUp: (g: Guest & { password: string }) => Promise<void>
   forgot: (email: string) => Promise<void>
@@ -31,6 +35,7 @@ const fromUser = (u: User): Identity => ({
   email: u.email ?? '',
   prenom: (u.user_metadata?.prenom as string) ?? '',
   nom: (u.user_metadata?.nom as string) ?? '',
+  evenement: (u.user_metadata?.evenement as Evenement | undefined) ?? undefined,
 })
 export const normEmail = (e: string) => e.trim().toLowerCase()
 
@@ -52,6 +57,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const signIn = useCallback(async (email: string, password: string) => {
     const { error } = await supabase.auth.signInWithPassword({ email: normEmail(email), password })
     if (error) throw new Error(error.message.includes('Invalid login') ? 'Email ou mot de passe incorrect.' : error.message)
+    localStorage.removeItem(GUEST_KEY); setGuest(null)
+  }, [])
+
+  const enter = useCallback(async (email: string) => {
+    const { token_hash } = await api<{ token_hash: string }>('enter', { email: normEmail(email) })
+    const { error } = await supabase.auth.verifyOtp({ token_hash, type: 'magiclink' })
+    if (error) throw new Error('Connexion impossible pour le moment. Réessaie dans un instant.')
     localStorage.removeItem(GUEST_KEY); setGuest(null)
   }, [])
 
@@ -87,8 +99,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   )
 
   const value = useMemo(
-    () => ({ ready, identity, recovery, signIn, signUp, forgot, setPassword, startGuest, signOut }),
-    [ready, identity, recovery, signIn, signUp, forgot, setPassword, startGuest, signOut],
+    () => ({ ready, identity, recovery, enter, signIn, signUp, forgot, setPassword, startGuest, signOut }),
+    [ready, identity, recovery, enter, signIn, signUp, forgot, setPassword, startGuest, signOut],
   )
   return <SessionCtx.Provider value={value}>{children}</SessionCtx.Provider>
 }
