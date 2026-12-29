@@ -34,6 +34,7 @@ export default function Parcours() {
           <div className="hero-id">
             <span>{identity.email}</span>·
             <button className="lnk" onClick={() => nav('/projets')}>Mes projets{count !== null ? ` (${count}/${MAX_PROJECTS})` : ''}</button>·
+            <button className="lnk" onClick={() => nav('/')}>Mon espace</button>·
             <button className="lnk" onClick={() => signOut().then(() => nav('/connexion'))}>Déconnexion</button>
           </div>
         }

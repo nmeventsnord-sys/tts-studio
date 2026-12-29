@@ -1,0 +1,90 @@
+import { currentUser, handler, HttpError, str, supabaseAdmin } from './_lib/http.js'
+import { esc, layout, sendMail } from './_lib/brevo.js'
+import { findDossier } from './_lib/reservation.js'
+
+/**
+ * Espace client (connecté) :
+ * - dossier : la réservation du client (événement, borne, livraison, montant, paiement, devis, photos)
+ *   + ses derniers souhaits de livraison ;
+ * - livraison { donnees } : enregistre ses souhaits de livraison / récupération (table espace_demandes)
+ *   et prévient l'équipe par email ;
+ * - modification { objet, message } : demande de modification de commande, même circuit.
+ * Lecture et écriture uniquement ici, avec la clé service_role, pour le seul email du compte connecté.
+ */
+const CHAMPS_LIVRAISON = [
+  'adresse', 'date_livraison', 'heure_livraison', 'date_recuperation', 'heure_recuperation',
+  'etage', 'ascenseur', 'acces', 'contact_nom', 'contact_tel', 'commentaire',
+] as const
+
+export default handler(async (req) => {
+  const user = await currentUser(req)
+  if (!user?.email) throw new HttpError(401, 'Connectez-vous pour accéder à votre espace.')
+  const d = await findDossier(user.email)
+  if (!d) throw new HttpError(404, "Aucune réservation n'est liée à cet email.")
+  const admin = supabaseAdmin()
+  const b = req.body ?? {}
+  const quoteId = String(d.quote.id)
+
+  if (b.action === 'dossier') {
+    const { data: souhaits } = await admin.from('espace_demandes')
+      .select('donnees,created_at').eq('quote_id', quoteId).eq('type', 'livraison')
+      .order('created_at', { ascending: false }).limit(1)
+    const p = d.presta
+    const lignes = Array.isArray(d.quote.lignes) ? (d.quote.lignes as { designation?: string; total_ttc?: number }[]) : []
+    return {
+      reservation: {
+        numero: d.quote.numero ?? '',
+        statut: p.statut ?? '',
+        evenement: { type: p.type_evenement ?? '', date: p.date_evenement ?? '', heure: p.heure_evenement ?? '', lieu: p.lieu_evenement ?? '', personnes: p.nb_personnes ?? null },
+        prestations: lignes.map((l) => ({ libelle: l.designation ?? '', montant: Number(l.total_ttc ?? 0) })),
+        total_ttc: Number(d.quote.total_ttc ?? 0),
+        acompte: Number(p.acompte ?? 0),
+        montant_recu: Number(p.montant_recu ?? 0),
+        livraison: {
+          mode: p.mode_livraison ?? '',
+          adresse: p.adresse_livraison ?? '',
+          date: p.date_livraison ?? '', heure: p.heure_livraison ?? '',
+          adresse_recuperation: p.adresse_recuperation ?? '',
+          date_recuperation: p.date_recuperation ?? '', heure_recuperation: p.heure_recuperation ?? '',
+        },
+        devis_pdf: typeof d.quote.pdf_url === 'string' && d.quote.pdf_url.startsWith('http') ? d.quote.pdf_url : null,
+        lien_photos: typeof p.lien_photos === 'string' && p.lien_photos.startsWith('http') ? p.lien_photos : null,
+        template_statut: p.template_statut ?? '',
+      },
+      souhaits: souhaits?.[0] ?? null,
+    }
+  }
+
+  const qui = `${d.client.prenom ?? ''} ${d.client.nom ?? ''}`.trim() || user.email
+
+  if (b.action === 'livraison') {
+    const src = (b.donnees ?? {}) as Record<string, unknown>
+    const donnees: Record<string, string> = {}
+    for (const k of CHAMPS_LIVRAISON) donnees[k] = str(src[k], k === 'commentaire' || k === 'acces' ? 1000 : 200)
+    const { error } = await admin.from('espace_demandes').insert({ user_id: user.id, email: user.email, quote_id: quoteId, type: 'livraison', donnees })
+    if (error) throw new HttpError(500, error.message)
+    const lignes = Object.entries(donnees).filter(([, v]) => v).map(([k, v]) => `<tr><td style="padding:3px 12px 3px 0;color:#44586A">${esc(k.replace(/_/g, ' '))}</td><td style="padding:3px 0">${esc(v)}</td></tr>`).join('')
+    await notifier(`Souhaits de livraison · ${qui}`, `<p><b>${esc(qui)}</b> · ${esc(user.email)} · devis ${esc(String(d.quote.numero ?? ''))}</p><table style="font-size:13px">${lignes}</table>`).catch(() => undefined)
+    return { ok: true }
+  }
+
+  if (b.action === 'modification') {
+    const objet = str(b.objet, 80)
+    const message = str(b.message, 2000)
+    if (!message) throw new HttpError(400, 'Précisez votre demande.')
+    const { error } = await admin.from('espace_demandes').insert({ user_id: user.id, email: user.email, quote_id: quoteId, type: 'modification', donnees: { objet, message } })
+    if (error) throw new HttpError(500, error.message)
+    await notifier(`Demande de modification · ${qui}`, `<p><b>${esc(qui)}</b> · ${esc(user.email)} · devis ${esc(String(d.quote.numero ?? ''))}</p><p><b>${esc(objet || 'Modification')}</b></p><p style="white-space:pre-wrap">${esc(message)}</p>`)
+    return { ok: true }
+  }
+
+  throw new HttpError(400, 'Action inconnue.')
+})
+
+function notifier(sujet: string, html: string) {
+  return sendMail({
+    to: [{ email: process.env.HELP_NOTIFY_EMAIL || 'contact@timetosmile.fr' }],
+    subject: `Espace client · ${sujet}`,
+    html: layout(sujet, html),
+  })
+}

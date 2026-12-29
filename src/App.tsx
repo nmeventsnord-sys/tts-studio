@@ -9,6 +9,8 @@ import Formats from './screens/Formats'
 import Projets from './screens/Projets'
 import Envoye from './screens/Envoye'
 import Apercu from './screens/Apercu'
+import Espace from './screens/Espace'
+import Reservation from './screens/Reservation'
 
 // L'éditeur (Fabric, outils image) est chargé à la demande : accueil et galerie s'ouvrent plus vite.
 const Editor = lazy(() => import('./screens/Editor'))
@@ -29,7 +31,9 @@ export default function App() {
     <Routes>
       <Route path="/connexion" element={<Auth />} />
       <Route path="/reinitialiser" element={<ResetPassword />} />
-      <Route path="/" element={guard(<Parcours />)} />
+      <Route path="/" element={guard(<Espace />)} />
+      <Route path="/reservation" element={guard(<Reservation />)} />
+      <Route path="/studio" element={guard(<Parcours />)} />
       <Route path="/themes" element={guard(<Galerie />)} />
       <Route path="/formats/:themeId" element={guard(<Formats />)} />
       <Route path="/editeur" element={guard(<Suspense fallback={<div className="spinner" />}><Editor /></Suspense>)} />

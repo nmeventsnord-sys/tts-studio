@@ -29,26 +29,28 @@ export async function sendMail(m: Mail) {
   }
 }
 
+const LOGO = 'https://timetosmile.fr/brand/logo.png'
+
 export const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
 
 /** Bouton principal (jaune, texte navy), compatible clients email. */
 export const bouton = (href: string, label: string) =>
-  `<table cellpadding="0" cellspacing="0" role="presentation" style="margin:26px 0"><tr><td style="background:#F4C040;border-radius:12px">
-<a href="${esc(href)}" style="display:inline-block;padding:15px 28px;font-family:Montserrat,Arial,sans-serif;font-size:15px;font-weight:600;color:#042231;text-decoration:none">${label}</a></td></tr></table>`
+  `<table cellpadding="0" cellspacing="0" role="presentation" style="margin:22px 0"><tr><td style="background:#F4C040;border-radius:12px">
+<a href="${esc(href)}" style="display:inline-block;padding:12px 22px;font-family:Montserrat,Helvetica,Arial,sans-serif;font-size:14px;font-weight:600;color:#042231;text-decoration:none">${label}</a></td></tr></table>`
 
 /** Gabarit d'email aux couleurs du site timetosmile.fr (ivoire, navy, jaune, Montserrat). */
 export const layout = (title: string, body: string) => `<!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title></head>
-<body style="margin:0;padding:0;background:#FFFDF7;font-family:Montserrat,Arial,sans-serif;color:#042231">
+<body style="margin:0;padding:0;background:#FFFDF7;font-family:Montserrat,Helvetica,Arial,sans-serif;color:#042231">
 <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="background:#FFFDF7"><tr><td align="center" style="padding:32px 14px">
 <table width="560" cellpadding="0" cellspacing="0" role="presentation" style="max-width:560px;width:100%">
-<tr><td style="padding:0 4px 20px;font-size:20px;font-weight:800;letter-spacing:-0.6px;color:#042231">Time To Smile<span style="display:inline-block;width:8px;height:8px;margin-left:4px;border-radius:8px;background:#F4C040"></span></td></tr>
-<tr><td style="background:#FFFFFF;border:1px solid #E6E2D6;border-radius:22px;padding:32px 30px">
-<h1 style="margin:0 0 16px;font-size:22px;line-height:1.2;font-weight:800;letter-spacing:-0.6px;color:#042231">${title}</h1>
-<div style="font-size:15px;line-height:1.6;color:#042231">${body}</div>
+<tr><td style="padding:0 4px 18px"><img src="${LOGO}" width="44" height="44" alt="Time To Smile" style="display:block;border:0;border-radius:10px"></td></tr>
+<tr><td style="background:#FFFFFF;border:1px solid #E6E2D6;border-radius:18px;padding:28px 26px">
+<h1 style="margin:0 0 14px;font-size:19px;line-height:1.25;font-weight:700;letter-spacing:-0.3px;color:#042231">${title}</h1>
+<div style="font-size:14px;line-height:1.55;color:#042231">${body}</div>
 </td></tr>
-<tr><td style="padding:20px 6px 0;font-size:12px;line-height:1.6;color:#44586A">
+<tr><td style="padding:18px 6px 0;font-size:11px;line-height:1.6;color:#44586A">
 Time To Smile · location de photobooths · Villeneuve-d'Ascq<br>
 03 74 47 12 36 · <a href="mailto:contact@timetosmile.fr" style="color:#44586A">contact@timetosmile.fr</a> · <a href="https://www.timetosmile.fr" style="color:#44586A">timetosmile.fr</a>
 </td></tr></table></td></tr></table></body></html>`

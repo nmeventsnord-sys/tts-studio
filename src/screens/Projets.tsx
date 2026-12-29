@@ -36,7 +36,7 @@ export default function Projets() {
       <Hero
         title={`Mes projets${list ? ` (${list.length}/${MAX_PROJECTS})` : ''}`}
         sub={store.remote ? 'Tes designs sauvegardés, retrouvables depuis n’importe quel appareil.' : 'Tes designs sont gardés sur cet appareil. Crée un compte pour les retrouver partout.'}
-        right={<button className="back" onClick={() => nav('/')}>← Retour au choix du parcours</button>}
+        right={<button className="back" onClick={() => nav('/studio')}>← Retour au choix du parcours</button>}
       />
       <div className="wrap">
         {err && <div className="err">{err}</div>}

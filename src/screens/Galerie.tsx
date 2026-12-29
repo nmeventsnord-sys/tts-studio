@@ -59,7 +59,7 @@ export default function Galerie() {
       <Hero
         title="Choisis ton thème"
         sub="Les textes sont déjà en place : tu n'as plus qu'à mettre tes prénoms."
-        right={<button className="back" onClick={() => nav('/')}>← Retour au choix du parcours</button>}
+        right={<button className="back" onClick={() => nav('/studio')}>← Retour au choix du parcours</button>}
       />
       <div className="toolbar">
         <div className="toolbar-in">

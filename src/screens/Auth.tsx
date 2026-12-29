@@ -52,7 +52,7 @@ export default function Auth() {
   }
 
   return (
-    <main className="cx">
+    <main className="cx cx-centre">
       <div className="cx-in">
         <section className="cx-card" aria-live="polite">
           <a className="cx-marque" href="https://www.timetosmile.fr">Time To Smile<i aria-hidden="true" /></a>
