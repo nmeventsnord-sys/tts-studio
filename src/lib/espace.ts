@@ -2,6 +2,7 @@ import { api } from './api'
 
 export type Reservation = {
   numero: string
+  reserve_le: string | null
   statut: string
   evenement: { type: string; date: string; heure: string; lieu: string; personnes: number | null }
   prestations: { libelle: string; montant: number }[]

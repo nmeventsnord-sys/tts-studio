@@ -98,3 +98,27 @@
 .es-carte.es-principale .es-num{color:var(--jaune)}
 .es-btn-off{background:var(--sable);color:var(--sec);cursor:default}
 .es-btn-off:hover{background:var(--sable)}
+.es-col{display:flex;flex-direction:column;gap:16px}
+.es-tete{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:stretch}
+@media(max-width:700px){.es-tete{grid-template-columns:1fr}}
+.es-tete h1{font-size:24px;line-height:1.15;margin:6px 0}
+.es-evl{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:13px;color:var(--sec)}
+.es-evl b{color:var(--navy);font-weight:600}
+.es-jours{background:var(--navy);color:var(--ivoire);border-radius:14px;padding:14px 20px;display:flex;flex-direction:column;justify-content:center;min-width:180px}
+.es-jours strong{font-size:30px;line-height:1;font-weight:700;letter-spacing:-.02em;color:var(--jaune)}
+.es-jours span{font-size:12px;color:#B9C1C3;margin-top:4px}
+.es-frise{background:var(--blanc);border:1px solid var(--gris);border-radius:14px;padding:16px 18px}
+.es-frise ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);position:relative}
+.es-frise ol::before{content:"";position:absolute;left:10%;right:10%;top:11px;height:2px;background:var(--gris)}
+.es-frise-barre{position:absolute;left:10%;top:11px;height:2px;background:var(--navy);transition:width .4s cubic-bezier(.22,1,.36,1)}
+.es-frise li{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:11px;color:var(--sec)}
+.es-frise li i{width:24px;height:24px;border-radius:99px;background:var(--blanc);border:2px solid var(--gris);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;font-weight:700;color:var(--sec);z-index:1}
+.es-frise li.fait i{background:var(--navy);border-color:var(--navy);color:var(--ivoire)}
+.es-frise li.encours i{background:var(--jaune);border-color:var(--jaune);color:var(--navy)}
+.es-frise li.fait,.es-frise li.encours{color:var(--navy);font-weight:600}
+.es-frise li small{font-size:10px;font-weight:400;color:var(--sec)}
+.es-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.es-carte .es-h .es-pastille{white-space:nowrap}
+.es-mini{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+.es-mini span{font-size:11px;color:var(--sec);background:var(--sable);border-radius:8px;padding:3px 8px}
+.es-carte h2{font-size:16px}

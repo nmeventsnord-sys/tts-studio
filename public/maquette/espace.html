@@ -83,6 +83,7 @@ h1{font-size:24px;line-height:1.15;font-weight:700;letter-spacing:-.02em;margin:
 .jauge{height:6px;background:var(--sable);border-radius:99px;margin:10px 0 4px;overflow:hidden}
 .jauge i{display:block;height:100%;background:var(--vert);border-radius:99px}
 .note{font-size:11px;color:var(--sec)}
+.pied{text-align:center;font-size:12px;color:var(--sec)}.pied a{font-weight:600;text-decoration:none;color:var(--navy)}
 .contact a{display:block;font-weight:600;text-decoration:none;font-size:13px;margin-top:6px}
 .contact p{font-size:12px;color:var(--sec)}
 :focus-visible{outline:3px solid var(--jaune);outline-offset:2px;border-radius:6px}
@@ -106,7 +107,7 @@ h1{font-size:24px;line-height:1.15;font-weight:700;letter-spacing:-.02em;margin:
       <h1 id="titre">Bienvenue Sophie</h1>
       <div class="ev"><b>Mariage</b><span>Samedi 14 juin 2027</span><span>Château de Flers, Villeneuve-d'Ascq</span><span>Réservation DEV-2026-2281</span></div>
     </div>
-    <div class="jours" id="jours"><strong id="jn">J-167</strong><span id="jt">avant votre mariage</span></div>
+    <div class="jours" id="jours"><strong id="jn">J-167</strong><span id="jt">avant votre événement</span></div>
   </section>
 
   <section class="frise" aria-label="Avancement de votre réservation">
@@ -119,8 +120,6 @@ h1{font-size:24px;line-height:1.15;font-weight:700;letter-spacing:-.02em;margin:
       <li><i>5</i>Photos<small>dès le 15 juin</small></li>
     </ol>
   </section>
-
-  <section class="next" id="next"></section>
 
   <section class="trio">
     <article class="carte">
@@ -146,33 +145,18 @@ h1{font-size:24px;line-height:1.15;font-weight:700;letter-spacing:-.02em;margin:
     </article>
   </section>
 
-  <section class="bas">
-    <div class="bloc">
-      <h3>Paiement</h3>
-      <div class="lig total"><span>Total TTC</span><b>369 €</b></div>
-      <div class="lig"><span>Acompte réglé</span><b id="regle">60 €</b></div>
-      <div class="lig"><span>Reste à régler</span><b id="reste">309 €, le jour de l'événement</b></div>
-      <div class="jauge"><i id="jauge" style="width:16%"></i></div>
-      <p class="note">Paiement du solde par carte, virement ou espèces le jour J.</p>
-    </div>
-    <div class="bloc contact">
-      <h3>Une question ?</h3>
-      <p>L'équipe vous répond du lundi au samedi.</p>
-      <a href="tel:+33374471236">03 74 47 12 36</a>
-      <a href="mailto:contact@timetosmile.fr">contact@timetosmile.fr</a>
-    </div>
-  </section>
+  <p class="pied">Une question ? <a href="tel:+33374471236">03 74 47 12 36</a> · <a href="mailto:contact@timetosmile.fr">contact@timetosmile.fr</a></p>
 </main>
 
 <script>
 const $ = (i) => document.getElementById(i)
 const ETATS = [
-  { etape: 1, titre: 'Bienvenue Sophie', jn: 'J-167', jt: 'avant votre mariage',
+  { etape: 1, titre: 'Bienvenue Sophie', jn: 'J-167', jt: 'avant votre événement',
     next: ['Prochaine étape', 'Créez votre template', 'À envoyer au plus tard le 7 juin 2027, une semaine avant le mariage.', 'Commencer', '/maquette/studio.html'],
     pa1: ['att', 'À faire'], p1: 'Le design imprimé sous vos photos : un modèle prêt à adapter, votre propre création ou votre lien Canva.', b1: ['', 'Ouvrir le Studio'],
     pa2: ['', 'Souhaits à préciser'], pa3: ['', "Après l'événement"], p3: "Elles arrivent ici après votre événement. Vous recevrez un email dès qu'elles sont prêtes.", b3: ['off', 'Disponible après le 14 juin'],
     regle: '60 €', reste: "309 €, le jour de l'événement", jauge: 16 },
-  { etape: 2, titre: 'Bonjour Sophie', jn: 'J-12', jt: 'avant votre mariage',
+  { etape: 2, titre: 'Bonjour Sophie', jn: 'J-12', jt: 'avant votre événement',
     next: ['Prochaine étape', 'Précisez vos souhaits de livraison', "Adresse exacte, créneau, accès : l'équipe confirme le passage avec vous.", 'Indiquer mes souhaits', '#'],
     pa1: ['ok', 'Template reçu'], p1: "Votre template « Boho Sage » est bien arrivé. Vous pouvez encore le modifier jusqu'au 7 juin.", b1: ['c', 'Voir ou modifier'],
     pa2: ['att', 'Souhaits à préciser'], pa3: ['', "Après l'événement"], p3: "Elles arrivent ici après votre événement. Vous recevrez un email dès qu'elles sont prêtes.", b3: ['off', 'Disponible après le 14 juin'],
@@ -187,13 +171,11 @@ function afficher(n) {
   const e = ETATS[n]
   document.querySelectorAll('.bandeau button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.e === n)))
   $('titre').textContent = e.titre; $('jn').textContent = e.jn; $('jt').textContent = e.jt
-  $('next').innerHTML = `<div><p>${e.next[0]}</p><h2>${e.next[1]}</h2><span>${e.next[2]}</span></div><a class="btn" href="${e.next[4]}">${e.next[3]}</a>`
   const set = (id, [c, t]) => { $(id).className = 'pa ' + c; $(id).textContent = t }
   set('pa1', e.pa1); set('pa2', e.pa2); set('pa3', e.pa3)
   $('p1').textContent = e.p1; $('p3').textContent = e.p3
   $('b1').className = 'btn ' + e.b1[0]; $('b1').textContent = e.b1[1]
   $('b3').className = 'btn ' + e.b3[0]; $('b3').textContent = e.b3[1]
-  $('regle').textContent = e.regle; $('reste').textContent = e.reste; $('jauge').style.width = e.jauge + '%'
   document.querySelectorAll('#frise li').forEach((li, i) => {
     li.className = i < e.etape ? 'fait' : i === e.etape ? 'encours' : ''
     li.querySelector('i').textContent = i < e.etape ? '✓' : String(i + 1)

@@ -34,6 +34,7 @@ export default handler(async (req) => {
     return {
       reservation: {
         numero: d.quote.numero ?? '',
+        reserve_le: p.created_at ?? null,
         statut: p.statut ?? '',
         evenement: { type: p.type_evenement ?? '', date: p.date_evenement ?? '', heure: p.heure_evenement ?? '', lieu: p.lieu_evenement ?? '', personnes: p.nb_personnes ?? null },
         prestations: lignes.map((l) => ({ libelle: l.designation ?? '', montant: Number(l.total_ttc ?? 0) })),
